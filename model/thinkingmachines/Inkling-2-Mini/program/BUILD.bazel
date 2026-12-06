@@ -1,6 +1,8 @@
 # Copyright 2026 AMD ROCm™ Software
 # SPDX-License-Identifier: MIT
 
+load("//build_tools/bazel:defs.bzl", "loom_library")
+
 package(default_visibility = ["//model/thinkingmachines/Inkling-2-Mini:__subpackages__"])
 
 exports_files([
@@ -9,4 +11,34 @@ exports_files([
     "prepare.loom",
     "service.loom",
     "storage.loom",
+    "head_weights.loom",
+    "llm_config.json",
+    "weights.loom",
 ])
+
+loom_library(
+    name = "prepare",
+    srcs = ["prepare.loom"],
+    data = [
+        "head_weights.loom",
+        "llm_config.json",
+        "weights.loom",
+    ],
+)
+
+[
+    loom_library(
+        name = name,
+        srcs = [name + ".loom"],
+    )
+    for name in [
+        "control",
+        "service",
+        "storage",
+    ]
+]
+
+loom_library(
+    name = "llm",
+    srcs = ["llm.loom"],
+)

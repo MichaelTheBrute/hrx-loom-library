@@ -6,19 +6,19 @@ load("//build_tools/bazel:defs.bzl", "loom_model", "loom_model_documentation")
 package(default_visibility = ["//visibility:private"])
 
 exports_files([
-    "head_weights.loom",
-    "llm_config.json",
     "model.json",
     "model.json.lock",
-    "weights.loom",
 ])
 
-_PROGRAM_NAMES = [
-    "control",
-    "llm",
-    "prepare",
-    "service",
-    "storage",
+_INPUTS = [
+    "//model/thinkingmachines/Inkling-2-Mini/program:prepare",
+    "//model/thinkingmachines/Inkling-2-Mini/program:control",
+    "//model/thinkingmachines/Inkling-2-Mini/program:storage",
+    "//model/thinkingmachines/Inkling-2-Mini/program:service",
+]
+
+_LIBRARIES = [
+    "//model/thinkingmachines/Inkling-2-Mini/program:llm",
 ]
 
 loom_model_documentation(
@@ -32,16 +32,10 @@ loom_model_documentation(
 loom_model(
     name = "source",
     card = "model.json",
-    data = {
-        ":head_weights.loom": "program/head_weights.loom",
-        ":llm_config.json": "program/llm_config.json",
-        ":weights.loom": "program/weights.loom",
-    },
     encoding = "preserve",
-    files = {
-        "//model/thinkingmachines/Inkling-2-Mini/program:" + name + ".loom": "program/" + name + ".loom"
-        for name in _PROGRAM_NAMES
-    },
+    form = "sources",
+    inputs = _INPUTS,
+    libraries = _LIBRARIES,
     lockfile = "model.json.lock",
     model_name = "inkling-2-mini",
     preset = "chat",

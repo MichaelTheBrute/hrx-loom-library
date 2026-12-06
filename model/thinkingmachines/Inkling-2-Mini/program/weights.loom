@@ -536,7 +536,7 @@ func.def @same(%key: buffer, %name: buffer) -> (i1) {
 }
 
 func.def public @prepare_weight(%key: buffer) -> (i64) {
-  %zero = scalar.constant 0 : i64
+  %numeric_zero = scalar.constant 0 : i64
   %blocks_0 = scalar.constant 0 : i64
   %kind_0 = scalar.constant 0 : i64
   %inb_0 = scalar.constant 0 : i64
@@ -2221,19 +2221,19 @@ func.def public @prepare_weight(%key: buffer) -> (i64) {
   %kind_168 = scf.select %is167, %nk167, %kind_167 : i64
   %inb_168 = scf.select %is167, %ni167, %inb_167 : i64
   %outb_168 = scf.select %is167, %no167, %outb_167 : i64
-  %found = scalar.cmpi ne, %blocks_168, %zero : i64
+  %found = scalar.cmpi ne, %blocks_168, %numeric_zero : i64
   %bytes = scf.if %found -> (i64) {
     %source = scalar.constant 0 : i32
     %align = scalar.constant 256 : i64
     %length = scalar.muli %blocks_168, %inb_168 : i64
     %key_bytes = buffer.length %key
     %key_length = index.cast %key_bytes : offset to i64
-    %first = func.call @input(%source, %key, %zero, %key_length, %zero, %length, %align) : (i32, buffer, i64, i64, i64, i64, i64) -> (i64)
+    %first = func.call @input(%source, %key, %numeric_zero, %key_length, %numeric_zero, %length, %align) : (i32, buffer, i64, i64, i64, i64, i64) -> (i64)
     %want0 = scalar.constant 0 : i64
     %this0 = scalar.cmpi eq, %kind_168, %want0 : i64
     scf.if %this0 {
       %root0 = global.load @root0 : buffer
-      %stage0 = func.call @stage(%root0, %zero) : (buffer, i64) -> (i32)
+      %stage0 = func.call @stage(%root0, %numeric_zero) : (buffer, i64) -> (i32)
       %bk0 = global.load @blocks_key : buffer
       %ik0 = global.load @input_key : buffer
       func.call @config_i64(%stage0, %bk0, %blocks_168) : (i32, buffer, i64)
@@ -2242,7 +2242,7 @@ func.def public @prepare_weight(%key: buffer) -> (i64) {
     %prepared = scalar.muli %blocks_168, %outb_168 : i64
     scf.yield %prepared : i64
   } else {
-    scf.yield %zero : i64
+    scf.yield %numeric_zero : i64
   }
   func.return %bytes : i64
 }
