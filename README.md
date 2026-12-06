@@ -30,7 +30,7 @@ benchmarks.
 ### Run Qwen4
 
 ```sh
-loom-fetch https://raw.githubusercontent.com/MichaelTheBrute/hrx-loom-library-gfx1152/main/model/Qwen/Qwen4-35B-A3B/model.json \
+loom-fetch https://raw.githubusercontent.com/soundlogicio/hrx-loom-library-gfx1152/main/model/Qwen/Qwen4-35B-A3B/model.json \
   --preset=chat --output=./qwen4-35b-a3b
 loom-serve --model=./qwen4-35b-a3b/model.json \
   --device=amdgpu:// --listen=127.0.0.1:8082
@@ -41,7 +41,7 @@ The loaded API model name is `qwen4-35b-a3b`.
 ### Run Inkling
 
 ```sh
-loom-fetch https://raw.githubusercontent.com/MichaelTheBrute/hrx-loom-library-gfx1152/main/model/thinkingmachines/Inkling-2-Mini/model.json \
+loom-fetch https://raw.githubusercontent.com/soundlogicio/hrx-loom-library-gfx1152/main/model/thinkingmachines/Inkling-2-Mini/model.json \
   --preset=chat --output=./inkling-2-mini
 loom-serve --model=./inkling-2-mini/model.json \
   --device=amdgpu:// --listen=127.0.0.1:8083
