@@ -33,9 +33,9 @@ loom_model(
     name = "source",
     card = "model.json",
     data = {
-        ":head_weights.loom": "head_weights.loom",
-        ":llm_config.json": "llm_config.json",
-        ":weights.loom": "weights.loom",
+        ":head_weights.loom": "program/head_weights.loom",
+        ":llm_config.json": "program/llm_config.json",
+        ":weights.loom": "program/weights.loom",
     },
     encoding = "preserve",
     files = {

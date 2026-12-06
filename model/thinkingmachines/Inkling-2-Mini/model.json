@@ -1,8 +1,11 @@
 {
+  "$schema": "https://raw.githubusercontent.com/ROCm/hrx-system/main/loom/py/loom/model/model-card.v1.schema.json",
   "schema_version": 1,
   "model": {
     "id": "Inkling-2-Mini",
-    "name": "Inkling-2-Mini (Loom port, GGUF)"
+    "name": "Inkling-2-Mini (Loom port, GGUF)",
+    "description": "Reasoning-capable multimodal Inkling-2-Mini package for AMD gfx1152 qualification.",
+    "license": "Apache-2.0"
   },
   "origins": {
     "checkpoint": {
@@ -17,44 +20,24 @@
   },
   "programs": {
     "source": {
+      "directory": "model/thinkingmachines/Inkling-2-Mini/program",
       "inputs": [
         {
-          "path": "program/prepare.loom",
+          "path": "model/thinkingmachines/Inkling-2-Mini/program/prepare.loom",
           "data": [
-            {
-              "path": "weights.loom",
-              "origin": "@document/weights.loom"
-            },
-            {
-              "path": "head_weights.loom",
-              "origin": "@document/head_weights.loom"
-            },
-            {
-              "path": "llm_config.json",
-              "origin": "@document/llm_config.json"
-            }
-          ],
-          "origin": "@document/program/prepare.loom"
+            "model/thinkingmachines/Inkling-2-Mini/program/weights.loom",
+            "model/thinkingmachines/Inkling-2-Mini/program/head_weights.loom",
+            "model/thinkingmachines/Inkling-2-Mini/program/llm_config.json"
+          ]
         },
-        {
-          "path": "program/control.loom",
-          "origin": "@document/program/control.loom"
-        },
-        {
-          "path": "program/storage.loom",
-          "origin": "@document/program/storage.loom"
-        },
-        {
-          "path": "program/service.loom",
-          "origin": "@document/program/service.loom"
-        }
+        "model/thinkingmachines/Inkling-2-Mini/program/control.loom",
+        "model/thinkingmachines/Inkling-2-Mini/program/storage.loom",
+        "model/thinkingmachines/Inkling-2-Mini/program/service.loom"
       ],
       "libraries": [
-        {
-          "path": "program/llm.loom",
-          "origin": "@document/program/llm.loom"
-        }
-      ]
+        "model/thinkingmachines/Inkling-2-Mini/program/llm.loom"
+      ],
+      "origin": "../../../"
     }
   },
   "services": {
