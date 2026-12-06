@@ -1,8 +1,12 @@
 // Encoder stage per processed image size (shared by preparation and batching).
 func.decl import("prepare") @stage(%root: buffer, %tag: i64) -> (i32)
+
 func.decl import("prepare") @config_i64(%stage: i32, %key: buffer, %value: i64)
+
 global.rodata.def @vision_root = bytes("766973696f6e5f656e636f6465")
+
 global.rodata.def @vision_height_key = bytes("766973696f6e2e686569676874")
+
 global.rodata.def @vision_width_key = bytes("766973696f6e2e7769647468")
 
 func.def public @vision_stage(%height: i64, %width: i64) -> (i32) {
@@ -15,4 +19,3 @@ func.def public @vision_stage(%height: i64, %width: i64) -> (i32) {
   func.call @config_i64(%stage, %wk, %width) : (i32, buffer, i64)
   func.return %stage : i32
 }
-

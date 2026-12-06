@@ -85,9 +85,9 @@ kernel.def export("v_pixels_0p5_0p5_0p5") @v_pixels_0p5_0p5_0p5(%n: index) {
     %c1 = index.constant 1 : index
     %is0 = index.cmp eq, %ch, %c0 : index
     %is1 = index.cmp eq, %ch, %c1 : index
-    %a0 = scalar.constant 0.00784313725490196 : f32
-    %a1 = scalar.constant 0.00784313725490196 : f32
-    %a2 = scalar.constant 0.00784313725490196 : f32
+    %a0 = scalar.constant 0.0078431372549019607 : f32
+    %a1 = scalar.constant 0.0078431372549019607 : f32
+    %a2 = scalar.constant 0.0078431372549019607 : f32
     %b0 = scalar.constant -1.0 : f32
     %b1 = scalar.constant -1.0 : f32
     %b2 = scalar.constant -1.0 : f32
@@ -180,9 +180,9 @@ kernel.def export("v_patch_16_1152_f32_block2_dual_bias") @v_patch_16_1152_f32_b
       %xk = view.load %sv[%bk] : view<768xf32> -> f32
       %wi = index.add %wrow, %k : index
       %bwi = index.assume %wi [lt(%wi, %wn)] : index
-    %wk = view.load %wv[%bwi] : view<[%wn]xf32> -> f32
-    %wk2 = view.load %wv2[%bwi] : view<[%wn]xf32> -> f32
-    %wks = scalar.addf %wk, %wk2 : f32
+      %wk = view.load %wv[%bwi] : view<[%wn]xf32> -> f32
+      %wk2 = view.load %wv2[%bwi] : view<[%wn]xf32> -> f32
+      %wks = scalar.addf %wk, %wk2 : f32
       %na = scalar.fmaf %wks, %xk, %a : f32
       scf.yield %na : f32
     }
@@ -328,7 +328,7 @@ kernel.def export("v_norm_ln_1152") @v_norm_ln_1152(%rows: index) {
   %local = vector.reduce<addf> %sq, %zero_f : vector<32xf32>, f32
   %sum = kernel.workgroup.reduce<addf> %local : f32
   %mean = scalar.divf %sum, %count : f32
-  %eps = scalar.constant 9.999999974752427e-07 : f32
+  %eps = scalar.constant 9.9999999747524271e-07 : f32
   %stable = scalar.addf %mean, %eps : f32
   %inv = scalar.rsqrtf %stable : f32
   %invs = vector.splat %inv : vector<32xf32>
@@ -435,13 +435,13 @@ kernel.def export("v_gemm_bf16_store_1152x3456") @v_gemm_bf16_store_1152x3456(%r
     vector.store %x_half, %x_stage_view[%stage_row, %stage_col] : vector<16xf16>, view<64x72xf16>
     %w_col = index.add %k_origin, %stage_col : index
 
-      %deq0_two_b = index.constant 2 : offset
-      %deq0_col_bytes = index.scale %w_col, %deq0_two_b : index, offset -> offset
-      %deq0_origin = index.add %w_row_origin, %deq0_col_bytes : offset
-      %deq0_view = buffer.view %w[%deq0_origin] : buffer -> view<16xbf16>
-      %deq0_raw = vector.load %deq0_view[0] : view<16xbf16> -> vector<16xbf16>
-      %deq0_wide = vector.extf %deq0_raw : vector<16xbf16> to vector<16xf32>
-      %deq0 = vector.fptrunc %deq0_wide : vector<16xf32> to vector<16xf16>
+    %deq0_two_b = index.constant 2 : offset
+    %deq0_col_bytes = index.scale %w_col, %deq0_two_b : index, offset -> offset
+    %deq0_origin = index.add %w_row_origin, %deq0_col_bytes : offset
+    %deq0_view = buffer.view %w[%deq0_origin] : buffer -> view<16xbf16>
+    %deq0_raw = vector.load %deq0_view[0] : view<16xbf16> -> vector<16xbf16>
+    %deq0_wide = vector.extf %deq0_raw : vector<16xbf16> to vector<16xf32>
+    %deq0 = vector.fptrunc %deq0_wide : vector<16xf32> to vector<16xf16>
     vector.store %deq0, %w_stage_view[%stage_row, %stage_col] : vector<16xf16>, view<64x72xf16>
     kernel.barrier<workgroup> scope(workgroup) ordering(acq_rel)
     %fc0 = index.constant 0 : index
@@ -571,7 +571,7 @@ kernel.def export("v_rope_qwen_vision_72x16_s3456_o0_block2") @v_rope_qwen_visio
   %pyo = scalar.addi %pyi, %offi : i32
   %pxf = scalar.sitofp %pxo : i32 to f32
   %pyf = scalar.sitofp %pyo : i32 to f32
-  %two_pi = scalar.constant 6.283185307179586 : f32
+  %two_pi = scalar.constant 6.2831853071795862 : f32
   %inv_two_pi = scalar.constant 0.15915494309189535 : f32
   %xv = buffer.view %x[%zero] : buffer -> view<[%tokens]x3456xf32>
   %cq = index.constant 18 : index
@@ -659,7 +659,7 @@ kernel.def export("v_rope_qwen_vision_72x16_s3456_o1152_block2") @v_rope_qwen_vi
   %pyo = scalar.addi %pyi, %offi : i32
   %pxf = scalar.sitofp %pxo : i32 to f32
   %pyf = scalar.sitofp %pyo : i32 to f32
-  %two_pi = scalar.constant 6.283185307179586 : f32
+  %two_pi = scalar.constant 6.2831853071795862 : f32
   %inv_two_pi = scalar.constant 0.15915494309189535 : f32
   %xv = buffer.view %x[%zero] : buffer -> view<[%tokens]x3456xf32>
   %cq = index.constant 18 : index
@@ -728,7 +728,7 @@ kernel.def export("v_attn_72x16_s3456_0_1152_2304") @v_attn_72x16_s3456_0_1152_2
   %c32 = index.constant 32 : index
   %cD = index.constant 72 : index
   %zf = scalar.constant 0.0 : f32
-  %neg_big = scalar.constant -3.0e38 : f32
+  %neg_big = scalar.constant -3.0000000000000001e+38 : f32
   %scale = scalar.constant 0.11785113019775792 : f32
   %zero32 = vector.splatf 0.0 : vector<8xf32>
   %qv = buffer.view %q[%zero] : buffer -> view<[%tokens]x3456xf32>
@@ -1067,13 +1067,13 @@ kernel.def export("v_gemm_bf16_store_1152x1152") @v_gemm_bf16_store_1152x1152(%r
     vector.store %x_half, %x_stage_view[%stage_row, %stage_col] : vector<16xf16>, view<64x72xf16>
     %w_col = index.add %k_origin, %stage_col : index
 
-      %deq0_two_b = index.constant 2 : offset
-      %deq0_col_bytes = index.scale %w_col, %deq0_two_b : index, offset -> offset
-      %deq0_origin = index.add %w_row_origin, %deq0_col_bytes : offset
-      %deq0_view = buffer.view %w[%deq0_origin] : buffer -> view<16xbf16>
-      %deq0_raw = vector.load %deq0_view[0] : view<16xbf16> -> vector<16xbf16>
-      %deq0_wide = vector.extf %deq0_raw : vector<16xbf16> to vector<16xf32>
-      %deq0 = vector.fptrunc %deq0_wide : vector<16xf32> to vector<16xf16>
+    %deq0_two_b = index.constant 2 : offset
+    %deq0_col_bytes = index.scale %w_col, %deq0_two_b : index, offset -> offset
+    %deq0_origin = index.add %w_row_origin, %deq0_col_bytes : offset
+    %deq0_view = buffer.view %w[%deq0_origin] : buffer -> view<16xbf16>
+    %deq0_raw = vector.load %deq0_view[0] : view<16xbf16> -> vector<16xbf16>
+    %deq0_wide = vector.extf %deq0_raw : vector<16xbf16> to vector<16xf32>
+    %deq0 = vector.fptrunc %deq0_wide : vector<16xf32> to vector<16xf16>
     vector.store %deq0, %w_stage_view[%stage_row, %stage_col] : vector<16xf16>, view<64x72xf16>
     kernel.barrier<workgroup> scope(workgroup) ordering(acq_rel)
     %fc0 = index.constant 0 : index
@@ -1555,7 +1555,7 @@ kernel.def export("v_bias_gelu_tanh_4304") @v_bias_gelu_tanh_4304(%rows: index) 
     %a = scalar.addf %x0, %b0 : f32
     %x3 = scalar.mulf %a, %a : f32
     %x3b = scalar.mulf %x3, %a : f32
-    %k1 = scalar.constant 0.044715 : f32
+    %k1 = scalar.constant 0.044714999999999998 : f32
     %inner0 = scalar.mulf %x3b, %k1 : f32
     %inner1 = scalar.addf %inner0, %a : f32
     %k2 = scalar.constant 1.5957691216057308 : f32
@@ -1995,13 +1995,13 @@ kernel.def export("v_gemm_bf16_store_4608x4608") @v_gemm_bf16_store_4608x4608(%r
     vector.store %x_half, %x_stage_view[%stage_row, %stage_col] : vector<16xf16>, view<64x72xf16>
     %w_col = index.add %k_origin, %stage_col : index
 
-      %deq0_two_b = index.constant 2 : offset
-      %deq0_col_bytes = index.scale %w_col, %deq0_two_b : index, offset -> offset
-      %deq0_origin = index.add %w_row_origin, %deq0_col_bytes : offset
-      %deq0_view = buffer.view %w[%deq0_origin] : buffer -> view<16xbf16>
-      %deq0_raw = vector.load %deq0_view[0] : view<16xbf16> -> vector<16xbf16>
-      %deq0_wide = vector.extf %deq0_raw : vector<16xbf16> to vector<16xf32>
-      %deq0 = vector.fptrunc %deq0_wide : vector<16xf32> to vector<16xf16>
+    %deq0_two_b = index.constant 2 : offset
+    %deq0_col_bytes = index.scale %w_col, %deq0_two_b : index, offset -> offset
+    %deq0_origin = index.add %w_row_origin, %deq0_col_bytes : offset
+    %deq0_view = buffer.view %w[%deq0_origin] : buffer -> view<16xbf16>
+    %deq0_raw = vector.load %deq0_view[0] : view<16xbf16> -> vector<16xbf16>
+    %deq0_wide = vector.extf %deq0_raw : vector<16xbf16> to vector<16xf32>
+    %deq0 = vector.fptrunc %deq0_wide : vector<16xf32> to vector<16xf16>
     vector.store %deq0, %w_stage_view[%stage_row, %stage_col] : vector<16xf16>, view<64x72xf16>
     kernel.barrier<workgroup> scope(workgroup) ordering(acq_rel)
     %fc0 = index.constant 0 : index
@@ -2087,7 +2087,7 @@ kernel.def export("v_bias_gelu_tanh_4608") @v_bias_gelu_tanh_4608(%rows: index) 
     %a = scalar.addf %x0, %b0 : f32
     %x3 = scalar.mulf %a, %a : f32
     %x3b = scalar.mulf %x3, %a : f32
-    %k1 = scalar.constant 0.044715 : f32
+    %k1 = scalar.constant 0.044714999999999998 : f32
     %inner0 = scalar.mulf %x3b, %k1 : f32
     %inner1 = scalar.addf %inner0, %a : f32
     %k2 = scalar.constant 1.5957691216057308 : f32
@@ -2191,13 +2191,13 @@ kernel.def export("v_gemm_bf16_store_4608x2048") @v_gemm_bf16_store_4608x2048(%r
     vector.store %x_half, %x_stage_view[%stage_row, %stage_col] : vector<16xf16>, view<64x72xf16>
     %w_col = index.add %k_origin, %stage_col : index
 
-      %deq0_two_b = index.constant 2 : offset
-      %deq0_col_bytes = index.scale %w_col, %deq0_two_b : index, offset -> offset
-      %deq0_origin = index.add %w_row_origin, %deq0_col_bytes : offset
-      %deq0_view = buffer.view %w[%deq0_origin] : buffer -> view<16xbf16>
-      %deq0_raw = vector.load %deq0_view[0] : view<16xbf16> -> vector<16xbf16>
-      %deq0_wide = vector.extf %deq0_raw : vector<16xbf16> to vector<16xf32>
-      %deq0 = vector.fptrunc %deq0_wide : vector<16xf32> to vector<16xf16>
+    %deq0_two_b = index.constant 2 : offset
+    %deq0_col_bytes = index.scale %w_col, %deq0_two_b : index, offset -> offset
+    %deq0_origin = index.add %w_row_origin, %deq0_col_bytes : offset
+    %deq0_view = buffer.view %w[%deq0_origin] : buffer -> view<16xbf16>
+    %deq0_raw = vector.load %deq0_view[0] : view<16xbf16> -> vector<16xbf16>
+    %deq0_wide = vector.extf %deq0_raw : vector<16xbf16> to vector<16xf32>
+    %deq0 = vector.fptrunc %deq0_wide : vector<16xf32> to vector<16xf16>
     vector.store %deq0, %w_stage_view[%stage_row, %stage_col] : vector<16xf16>, view<64x72xf16>
     kernel.barrier<workgroup> scope(workgroup) ordering(acq_rel)
     %fc0 = index.constant 0 : index
@@ -2337,8 +2337,8 @@ kernel.def export("v_resize_bicubic_h_hdr") @v_resize_bicubic_h_hdr(%out_w: inde
     %c1p5 = scalar.constant 1.5 : f32
     %c2p5 = scalar.constant 2.5 : f32
     %mhalf = scalar.constant -0.5 : f32
-    %pif = scalar.constant 3.141592653589793 : f32
-    %tinyf = scalar.constant 1.0e-12 : f32
+    %pif = scalar.constant 3.1415926535897931 : f32
+    %tinyf = scalar.constant 9.9999999999999998e-13 : f32
     %fxp = scalar.constant 4194304.0 : f32
     %o = index.rem %i, %out_n : index
     %row = index.div %i, %out_n : index
@@ -2529,8 +2529,8 @@ kernel.def export("v_resize_bicubic_v_hdr") @v_resize_bicubic_v_hdr(%out_h: inde
     %c1p5 = scalar.constant 1.5 : f32
     %c2p5 = scalar.constant 2.5 : f32
     %mhalf = scalar.constant -0.5 : f32
-    %pif = scalar.constant 3.141592653589793 : f32
-    %tinyf = scalar.constant 1.0e-12 : f32
+    %pif = scalar.constant 3.1415926535897931 : f32
+    %tinyf = scalar.constant 9.9999999999999998e-13 : f32
     %fxp = scalar.constant 4194304.0 : f32
     %o_v = index.div %i, %other : index
     %col = index.rem %i, %other : index
@@ -2697,6 +2697,7 @@ kernel.def export("v_copy") @v_copy(%n: index) {
 }
 
 config.decl @vision.height : %value: index where [range(%value, 1, 16384)]
+
 config.decl @vision.width : %value: index where [range(%value, 1, 16384)]
 
 command.def public @vision_encode() launch(%weights: buffer, %input: buffer, %output: buffer) {

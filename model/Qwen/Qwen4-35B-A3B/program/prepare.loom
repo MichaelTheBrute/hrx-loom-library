@@ -3,8 +3,8 @@ config.def @llm.card = false : i1
 // logits:begin
 // A declaration: the one definition (default false) is in llm.loom; a second config.def of the key links ambiguously (LINK/MATERIALIZE).
 config.decl @llm.logits : i1
-// logits:end
 
+// logits:end
 func.decl import("input") @require(%condition: i32, %diagnostic: buffer)
 
 func.decl import("json") @members(%json: buffer) -> (buffer, i32, i64)
@@ -37,8 +37,8 @@ global.rodata.def @pool_key = bytes("6c6c6d2e706f6f6c")
 // logits:begin
 // "llm.logit_slots": the rows of the logits region a stage may write (min(spans, rows)), set only with the capability.
 global.rodata.def @logit_slots_key = bytes("6c6c6d2e6c6f6769745f736c6f7473")
-// logits:end
 
+// logits:end
 // "llm_verify", "llm_mtp_warm", "llm_mtp_propose", "llm.width", "llm.gated", "llm.epoch_spans", "llm.epoch_tokens"
 global.rodata.def @verify_root = bytes("6c6c6d5f766572696679")
 
