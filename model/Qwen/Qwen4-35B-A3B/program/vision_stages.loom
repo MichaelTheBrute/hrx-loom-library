@@ -11,8 +11,8 @@ global.rodata.def @vision_width_key = bytes("766973696f6e2e7769647468")
 
 func.def public @vision_stage(%height: i64, %width: i64) -> (i32) {
   %root = global.load @vision_root : buffer
-  %one = scalar.constant 1 : i64
-  %stage = func.call @stage(%root, %one) : (buffer, i64) -> (i32)
+  %numeric_one = scalar.constant 1 : i64
+  %stage = func.call @stage(%root, %numeric_one) : (buffer, i64) -> (i32)
   %hk = global.load @vision_height_key : buffer
   %wk = global.load @vision_width_key : buffer
   func.call @config_i64(%stage, %hk, %height) : (i32, buffer, i64)

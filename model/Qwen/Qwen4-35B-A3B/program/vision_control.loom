@@ -135,15 +135,15 @@ func.def public @text_image_prepare_batch_v1(%state: buffer, %tags: buffer, %bat
   %width = scalar.constant 2048 : i64
   %row_bytes = scalar.constant 8192 : i64
   %out_bytes = scalar.muli %rb, %row_bytes : i64
-  %one = scalar.constant 1 : i64
-  %zero = scalar.constant 0 : i64
+  %numeric_one = scalar.constant 1 : i64
+  %numeric_zero = scalar.constant 0 : i64
   view.store %out_bytes, %ph[0] : i64, view<7xi64>
   view.store %out_bytes, %ph[1] : i64, view<7xi64>
-  view.store %one, %ph[2] : i64, view<7xi64>
+  view.store %numeric_one, %ph[2] : i64, view<7xi64>
   view.store %rb, %ph[3] : i64, view<7xi64>
-  view.store %zero, %ph[4] : i64, view<7xi64>
+  view.store %numeric_zero, %ph[4] : i64, view<7xi64>
   view.store %rb, %ph[5] : i64, view<7xi64>
-  view.store %zero, %ph[6] : i64, view<7xi64>
+  view.store %numeric_zero, %ph[6] : i64, view<7xi64>
   %records = buffer.view %plan[%c56] : buffer -> view<[%rows]x2xi64>
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index

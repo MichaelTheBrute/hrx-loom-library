@@ -160,7 +160,7 @@ func.def inline @text_is_space(%text: buffer, %position: offset) -> (i1) {
 func.def inline @find(%text: buffer, %from: offset, %end: offset, %marker: buffer) -> (offset) {
   %c0 = index.constant 0 : offset
   %c1 = index.constant 1 : offset
-  %zero = scalar.constant 0 : i32
+  %numeric_zero = scalar.constant 0 : i32
   %false = scalar.constant false : i1
   %marker_length = buffer.length %marker
   %found = scf.while(%position = %from : offset) -> (offset) {
@@ -168,7 +168,7 @@ func.def inline @find(%text: buffer, %from: offset, %end: offset, %marker: buffe
     %fits = index.cmp ule, %stop, %end : offset
     %continue = scf.if %fits -> (i1) {
       %compared = buffer.compare %text[%position], %marker[%c0], %marker_length
-      %differs = scalar.cmpi ne, %compared, %zero : i32
+      %differs = scalar.cmpi ne, %compared, %numeric_zero : i32
       scf.yield %differs : i1
     } else {
       scf.yield %false : i1
@@ -1561,8 +1561,8 @@ func.def inline @starts_at(%text: buffer, %position: offset, %marker: buffer) ->
   %inside = index.cmp ule, %stop, %length : offset
   %result = scf.if %inside -> (i1) {
     %compared = buffer.compare %text[%position], %marker[%c0], %marker_length
-    %zero = scalar.constant 0 : i32
-    %same = scalar.cmpi eq, %compared, %zero : i32
+    %numeric_zero = scalar.constant 0 : i32
+    %same = scalar.cmpi eq, %compared, %numeric_zero : i32
     scf.yield %same : i1
   } else {
     %false = scalar.constant false : i1
@@ -1893,13 +1893,13 @@ func.def @put_escaped(%output: buffer, %position: offset, %byte: i32) -> (offset
   %c4 = index.constant 4 : offset
   %c5 = index.constant 5 : offset
   %c6 = index.constant 6 : offset
-  %zero = scalar.constant 0 : i32
+  %numeric_zero = scalar.constant 0 : i32
   %quote = scalar.constant 34 : i32
   %backslash = scalar.constant 92 : i32
   %space = scalar.constant 32 : i32
-  %sixteen = scalar.constant 16 : i32
-  %fifteen = scalar.constant 15 : i32
-  %ten = scalar.constant 10 : i32
+  %numeric_sixteen = scalar.constant 16 : i32
+  %numeric_fifteen = scalar.constant 15 : i32
+  %numeric_ten = scalar.constant 10 : i32
   %digit_zero = scalar.constant 48 : i32
   %letter_offset = scalar.constant 87 : i32
   %letter_u = scalar.constant 117 : i32
@@ -1911,15 +1911,15 @@ func.def @put_escaped(%output: buffer, %position: offset, %byte: i32) -> (offset
   %letter_n = scalar.constant 110 : i32
   %letter_f = scalar.constant 102 : i32
   %letter_r = scalar.constant 114 : i32
-  %eight = scalar.constant 8 : i32
-  %nine = scalar.constant 9 : i32
-  %twelve = scalar.constant 12 : i32
-  %thirteen = scalar.constant 13 : i32
-  %is_eight = scalar.cmpi eq, %byte, %eight : i32
-  %is_nine = scalar.cmpi eq, %byte, %nine : i32
-  %is_ten = scalar.cmpi eq, %byte, %ten : i32
-  %is_twelve = scalar.cmpi eq, %byte, %twelve : i32
-  %is_thirteen = scalar.cmpi eq, %byte, %thirteen : i32
+  %numeric_eight = scalar.constant 8 : i32
+  %numeric_nine = scalar.constant 9 : i32
+  %numeric_twelve = scalar.constant 12 : i32
+  %numeric_thirteen = scalar.constant 13 : i32
+  %is_eight = scalar.cmpi eq, %byte, %numeric_eight : i32
+  %is_nine = scalar.cmpi eq, %byte, %numeric_nine : i32
+  %is_ten = scalar.cmpi eq, %byte, %numeric_ten : i32
+  %is_twelve = scalar.cmpi eq, %byte, %numeric_twelve : i32
+  %is_thirteen = scalar.cmpi eq, %byte, %numeric_thirteen : i32
   %l1 = scf.select %is_quote, %quote, %letter_0 : i32
   %l2 = scf.select %is_backslash, %backslash, %l1 : i32
   %l3 = scf.select %is_eight, %letter_b, %l2 : i32
@@ -1927,7 +1927,7 @@ func.def @put_escaped(%output: buffer, %position: offset, %byte: i32) -> (offset
   %l5 = scf.select %is_ten, %letter_n, %l4 : i32
   %l6 = scf.select %is_twelve, %letter_f, %l5 : i32
   %letter = scf.select %is_thirteen, %letter_r, %l6 : i32
-  %has_letter = scalar.cmpi ne, %letter, %zero : i32
+  %has_letter = scalar.cmpi ne, %letter, %numeric_zero : i32
   %result = scf.if %has_letter -> (offset) {
     buffer.store.i8 %backslash, %output[%position]
     %at = index.add %position, %c1 : offset
@@ -1944,14 +1944,14 @@ func.def @put_escaped(%output: buffer, %position: offset, %byte: i32) -> (offset
       buffer.store.i8 %digit_zero, %output[%at_0]
       %at_1 = index.add %position, %c3 : offset
       buffer.store.i8 %digit_zero, %output[%at_1]
-      %high_set = scalar.cmpi uge, %byte, %sixteen : i32
+      %high_set = scalar.cmpi uge, %byte, %numeric_sixteen : i32
       %high_bit = scalar.extui %high_set : i1 to i32
       %high_one = scalar.addi %digit_zero, %high_bit : i32
       %at_hi = index.add %position, %c4 : offset
       buffer.store.i8 %high_one, %output[%at_hi]
-      %low = scalar.andi %byte, %fifteen : i32
+      %low = scalar.andi %byte, %numeric_fifteen : i32
       %low_digit = scalar.addi %digit_zero, %low : i32
-      %low_is_letter = scalar.cmpi uge, %low, %ten : i32
+      %low_is_letter = scalar.cmpi uge, %low, %numeric_ten : i32
       %low_letter = scalar.addi %letter_offset, %low : i32
       %low_char = scf.select %low_is_letter, %low_letter, %low_digit : i32
       %at_lo = index.add %position, %c5 : offset
@@ -2064,7 +2064,7 @@ func.def @py_string(%text: buffer, %begin: offset, %end: offset, %output: buffer
   %c0 = index.constant 0 : offset
   %c1 = index.constant 1 : offset
   %c2 = index.constant 2 : offset
-  %zero = scalar.constant 0 : i32
+  %numeric_zero = scalar.constant 0 : i32
   %dq = scalar.constant 34 : i32
   %sq = scalar.constant 39 : i32
   %bs = scalar.constant 92 : i32
@@ -2103,7 +2103,7 @@ func.def @py_string(%text: buffer, %begin: offset, %end: offset, %output: buffer
       %value = buffer.load.i8.u %text[%after]
       scf.yield %value : i32
     } else {
-      scf.yield %zero : i32
+      scf.yield %numeric_zero : i32
     }
     %is_bs = scalar.cmpi eq, %byte, %bs : i32
     %bs_next = scalar.andi %is_bs, %has_next : i1
@@ -3159,8 +3159,8 @@ func.def public @resize_state(%old_state: buffer, %rows: i64) -> (buffer, buffer
 }
 
 func.def public @prepare_input(%text: buffer, %markers: buffer, %marker_count: i64, %format: i32, %boundary: i32, %capacity: i64) -> (buffer, i64, buffer) {
-  %zero = scalar.constant 0 : i64
-  %plain = scalar.cmpi eq, %marker_count, %zero : i64
+  %numeric_zero = scalar.constant 0 : i64
+  %plain = scalar.cmpi eq, %marker_count, %numeric_zero : i64
   %tokens, %count, %spans = scf.if %plain -> (buffer, i64, buffer) {
     %t, %n, %s = func.call @plain_prepare_input(%text, %markers, %marker_count, %format, %boundary, %capacity) : (buffer, buffer, i64, i32, i32, i64) -> (buffer, i64, buffer)
     scf.yield %t, %n, %s : buffer, i64, buffer
@@ -3271,8 +3271,8 @@ func.def @vision_content(%content: buffer, %parts: buffer, %frames: buffer, %par
     %length64 = scalar.extui %length32 : i32 to i64
     %lb = scalar.assume %length64 [range(%length64, 0, 4294967295)] : i64
     %length = index.cast %lb : i64 to offset
-    %one_byte = index.constant 1 : offset
-    %with_nl = index.add %length, %one_byte : offset
+    %numeric_one_byte = index.constant 1 : offset
+    %with_nl = index.add %length, %numeric_one_byte : offset
     %grow = scf.select %is_text, %with_nl, %marker_bytes : offset
     %nb = index.add %b, %grow : offset
     %inc = scf.select %is_text, %c0, %c1 : index
@@ -3308,9 +3308,9 @@ func.def @vision_content(%content: buffer, %parts: buffer, %frames: buffer, %par
       %not_media = scalar.xori %was_media, %true : i1
       %add_nl = scalar.andi %nonempty, %not_media : i1
       %after_nl = scf.if %add_nl -> (offset) {
-        %one_byte = index.constant 1 : offset
-        buffer.copy %newline[%origin], %scratch[%cursor], %one_byte
-        %c = index.add %cursor, %one_byte : offset
+        %numeric_one_byte = index.constant 1 : offset
+        buffer.copy %newline[%origin], %scratch[%cursor], %numeric_one_byte
+        %c = index.add %cursor, %numeric_one_byte : offset
         scf.yield %c : offset
       } else {
         scf.yield %cursor : offset
@@ -3413,7 +3413,7 @@ func.def @vision_prepare_input(%text: buffer, %markers: buffer, %marker_count: i
   %c0_i32 = scalar.constant 0 : i32
   %c0_i64 = scalar.constant 0 : i64
   %c1_i64 = scalar.constant 1 : i64
-  %four = index.constant 4 : offset
+  %numeric_four = index.constant 4 : offset
   %bounded = scalar.assume %marker_count [range(%marker_count, 1, 4096)] : i64
   %count = index.cast %bounded : i64 to index
   %marks = buffer.view %markers[%origin] : buffer -> view<[%count]x6xi32>
@@ -3447,7 +3447,7 @@ func.def @vision_prepare_input(%text: buffer, %markers: buffer, %marker_count: i
   func.call @require(%fits32, %error) : (i32, buffer)
   %tb = scalar.assume %total [range(%total, 0, 1073741823)] : i64
   %total_index = index.cast %tb : i64 to index
-  %token_bytes = index.scale %total_index, %four : index, offset -> offset
+  %token_bytes = index.scale %total_index, %numeric_four : index, offset -> offset
   %tokens = buffer.alloca<private> align(4) %token_bytes : buffer
   buffer.fill %c0_i32, %tokens[%origin], %token_bytes : i32
   %c12 = index.constant 12 : offset
@@ -3470,7 +3470,7 @@ func.def @vision_prepare_input(%text: buffer, %markers: buffer, %marker_count: i
     %ids, %n = func.call @encode(%segment, %c0_i32, %probe) : (buffer, i32, i64) -> (buffer, i64)
     %nb = scalar.assume %n [range(%n, 0, 1073741823)] : i64
     %ni = index.cast %nb : i64 to index
-    %id_bytes = index.scale %ni, %four : index, offset -> offset
+    %id_bytes = index.scale %ni, %numeric_four : index, offset -> offset
     buffer.copy %ids[%origin], %tokens[%out], %id_bytes
     %image_at = index.add %out, %id_bytes : offset
     %image_at64 = index.cast %image_at : offset to i64
@@ -3483,14 +3483,14 @@ func.def @vision_prepare_input(%text: buffer, %markers: buffer, %marker_count: i
     %rows64 = scalar.extui %rows32 : i32 to i64
     %rb = scalar.assume %rows64 [range(%rows64, 0, 1073741823)] : i64
     %ri = index.cast %rb : i64 to index
-    %row_bytes = index.scale %ri, %four : index, offset -> offset
+    %row_bytes = index.scale %ri, %numeric_four : index, offset -> offset
     %after = index.add %image_at, %row_bytes : offset
     %next = index.add %off, %len : offset
     scf.yield %next, %after : offset, offset
   }
   %tail_b = scalar.assume %tail_n [range(%tail_n, 0, 1073741823)] : i64
   %tail_i = index.cast %tail_b : i64 to index
-  %tail_bytes = index.scale %tail_i, %four : index, offset -> offset
+  %tail_bytes = index.scale %tail_i, %numeric_four : index, offset -> offset
   buffer.copy %tail_ids[%origin], %tokens[%out_end], %tail_bytes
   func.return %tokens, %total, %spans : buffer, i64, buffer
 }
@@ -3498,8 +3498,8 @@ func.def @vision_prepare_input(%text: buffer, %markers: buffer, %marker_count: i
 // ---- M-RoPE positions (generated by build_vision.py) ----
 // Grid frontier after `consumed` rows of a row-major grid `width` wide: one past the largest coordinate.
 func.def @vision_frontier(%consumed: i32, %width: i32) -> (i32) {
-  %one = scalar.constant 1 : i32
-  %bias = scalar.subi %width, %one : i32
+  %numeric_one = scalar.constant 1 : i32
+  %bias = scalar.subi %width, %numeric_one : i32
   %rounded = scalar.addi %consumed, %bias : i32
   %rows = scalar.divui %rounded, %width : i32
   %cols = scalar.minui %consumed, %width : i32
@@ -3510,8 +3510,8 @@ func.def @vision_frontier(%consumed: i32, %width: i32) -> (i32) {
 // Media entries [plan index, relative input, feature offset, feature bytes, metadata offset, metadata bytes,
 // feature index]; metadata = [processed width, processed height].
 func.def @vision_entry_width(%media_plan: buffer, %meta_offset: i32) -> (i32) {
-  %zero = scalar.constant 0 : i32
-  %mo_c = scalar.maxsi %meta_offset, %zero : i32
+  %numeric_zero = scalar.constant 0 : i32
+  %mo_c = scalar.maxsi %meta_offset, %numeric_zero : i32
   %mo64 = scalar.extui %mo_c : i32 to i64
   %mo_b = scalar.assume %mo64 [range(%mo64, 0, 4294967295)] : i64
   %mo = index.cast %mo_b : i64 to offset
@@ -3519,8 +3519,8 @@ func.def @vision_entry_width(%media_plan: buffer, %meta_offset: i32) -> (i32) {
   %width_px = view.load %meta[0] : view<2xi32> -> i32
   %px = scalar.constant 32 : i32
   %width = scalar.divui %width_px, %px : i32
-  %one = scalar.constant 1 : i32
-  %safe = scalar.maxui %width, %one : i32
+  %numeric_one = scalar.constant 1 : i32
+  %safe = scalar.maxui %width, %numeric_one : i32
   func.return %safe : i32
 }
 
@@ -3529,15 +3529,15 @@ func.def @vision_mrope_saved(%media_plan: buffer, %first: i32, %next: i32, %span
   %origin = index.constant 0 : offset
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index
-  %zero = scalar.constant 0 : i32
-  %one = scalar.constant 1 : i32
+  %numeric_zero = scalar.constant 0 : i32
+  %numeric_one = scalar.constant 1 : i32
   %total = scalar.addi %first, %next : i32
   %tb = scalar.assume %total [range(%total, 0, 524288)] : i32
   %count = index.cast %tb : i32 to index
   %entries = buffer.view %media_plan[%origin] : buffer -> view<[%count]x7xi32>
   %span32a = index.cast %span : index to i64
   %span32 = scalar.trunci %span32a : i64 to i32
-  %saved = scf.for %e = [%c0 to %count step %c1](%acc = %zero : i32) -> (i32) {
+  %saved = scf.for %e = [%c0 to %count step %c1](%acc = %numeric_zero : i32) -> (i32) {
     %owner = view.load %entries[%e, 0] : view<[%count]x7xi32> -> i32
     %mine = scalar.cmpi eq, %owner, %span32 : i32
     %next_acc = scf.if %mine -> (i32) {
@@ -3545,10 +3545,10 @@ func.def @vision_mrope_saved(%media_plan: buffer, %first: i32, %next: i32, %span
       %fi = view.load %entries[%e, 6] : view<[%count]x7xi32> -> i32
       %width = func.call @vision_entry_width(%media_plan, %meta_offset) : (buffer, i32) -> (i32)
       %before = func.call @vision_frontier(%fi, %width) : (i32, i32) -> (i32)
-      %fi1 = scalar.addi %fi, %one : i32
+      %fi1 = scalar.addi %fi, %numeric_one : i32
       %after = func.call @vision_frontier(%fi1, %width) : (i32, i32) -> (i32)
       %advance = scalar.subi %after, %before : i32
-      %not = scalar.subi %one, %advance : i32
+      %not = scalar.subi %numeric_one, %advance : i32
       %sum = scalar.addi %acc, %not : i32
       scf.yield %sum : i32
     } else {
@@ -3564,7 +3564,7 @@ func.def @vision_mrope_records(%plan: buffer, %media_plan: buffer, %media_count:
   %origin = index.constant 0 : offset
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index
-  %one = scalar.constant 1 : i32
+  %numeric_one = scalar.constant 1 : i32
   %mb = scalar.assume %media_count [range(%media_count, 1, 524288)] : i32
   %media_n = index.cast %mb : i32 to index
   %pb = scalar.assume %packet_capacity [range(%packet_capacity, 1, 524288)] : i32
@@ -3618,7 +3618,7 @@ func.def @vision_mrope_records(%plan: buffer, %media_plan: buffer, %media_count:
         view.store %base, %records[%at, 4] : i32, view<[%packet_n]x8xi32>
         view.store %ph, %records[%at, 5] : i32, view<[%packet_n]x8xi32>
         view.store %pw, %records[%at, 6] : i32, view<[%packet_n]x8xi32>
-        %fi1 = scalar.addi %fi, %one : i32
+        %fi1 = scalar.addi %fi, %numeric_one : i32
         %suffix = func.call @vision_frontier(%fi1, %width) : (i32, i32) -> (i32)
         %adv = scalar.subi %suffix, %prefix : i32
         %ns = scalar.addi %source, %adv : i32
@@ -3628,7 +3628,7 @@ func.def @vision_mrope_records(%plan: buffer, %media_plan: buffer, %media_count:
         view.store %source, %records[%at, 4] : i32, view<[%packet_n]x8xi32>
         view.store %source, %records[%at, 5] : i32, view<[%packet_n]x8xi32>
         view.store %source, %records[%at, 6] : i32, view<[%packet_n]x8xi32>
-        %ns = scalar.addi %source, %one : i32
+        %ns = scalar.addi %source, %numeric_one : i32
         scf.yield %ns, %cur : i32, index
       }
       scf.yield %next_source, %next_cur : i32, index
@@ -3660,13 +3660,13 @@ func.def public @encode_epoch(%control_state: buffer, %plan: buffer, %inputs: bu
   %device = buffer.view %metadata[%header_bytes] : buffer -> view<[%spans]x9xi32>
   %media_total = scalar.addi %first_media_count, %next_media_count : i32
   %mixed = scalar.cmpi ne, %media_total, %c0_i32 : i32
-  %one = index.constant 1 : index
-  %eight = index.constant 8 : index
-  %stride = scf.select %mixed, %eight, %one : index
+  %numeric_one = index.constant 1 : index
+  %numeric_eight = index.constant 8 : index
+  %stride = scf.select %mixed, %numeric_eight, %numeric_one : index
   %token_bytes = buffer.length %tokens
   %token_words = index.cast %token_bytes : offset to index
-  %four = index.constant 4 : index
-  %words = index.div %token_words, %four : index
+  %numeric_four = index.constant 4 : index
+  %words = index.div %token_words, %numeric_four : index
   %flat = buffer.view %tokens[%origin] : buffer -> view<[%words]xi32>
   // occupancy / context gate: all spans speculative and at least 2 of them -> verify the anchors only
   %c1_i32 = scalar.constant 1 : i32
@@ -3785,16 +3785,16 @@ func.def public @encode_epoch(%control_state: buffer, %plan: buffer, %inputs: bu
       }
       scf.if %mixed {
         %anchor0 = index.mul %cursor, %stride : index
-        %anchor4 = index.add %anchor0, %four : index
+        %anchor4 = index.add %anchor0, %numeric_four : index
         %ab = index.assume %anchor4 [lt(%anchor4, %words)] : index
         %t0 = view.load %flat[%ab] : view<[%words]xi32> -> i32
         %j32 = index.cast %j : index to i32
         %tj = scalar.addi %t0, %j32 : i32
-        %five = index.constant 5 : index
-        %six = index.constant 6 : index
-        %p4 = index.add %dst0, %four : index
-        %p5 = index.add %dst0, %five : index
-        %p6 = index.add %dst0, %six : index
+        %numeric_five = index.constant 5 : index
+        %numeric_six = index.constant 6 : index
+        %p4 = index.add %dst0, %numeric_four : index
+        %p5 = index.add %dst0, %numeric_five : index
+        %p6 = index.add %dst0, %numeric_six : index
         %b4 = index.assume %p4 [lt(%p4, %words)] : index
         %b5 = index.assume %p5 [lt(%p5, %words)] : index
         %b6 = index.assume %p6 [lt(%p6, %words)] : index

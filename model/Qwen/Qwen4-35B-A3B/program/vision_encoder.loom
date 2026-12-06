@@ -8,14 +8,14 @@ kernel.def export("v_row_scale_f16") @v_row_scale_f16(%rows: index) {
   %row_id = kernel.workgroup.id<x> : index
   %row = index.assume %row_id [lt(%row_id, %rows)] : index
   %lane = kernel.workitem.id<x> : index
-  %zero = index.constant 0 : offset
+  %numeric_zero = index.constant 0 : offset
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index
   %c256 = index.constant 256 : index
-  %zero_f = scalar.constant 0.0 : f32
-  %x_view = buffer.view %x[%zero] : buffer -> view<[%rows]x[%k]xf32>
-  %h_view = buffer.view %x16[%zero] : buffer -> view<[%rows]x[%k]xf16>
-  %local = scf.for %c = [%lane to %k step %c256](%m = %zero_f : f32) -> (f32) {
+  %numeric_zero_f = scalar.constant 0.0 : f32
+  %x_view = buffer.view %x[%numeric_zero] : buffer -> view<[%rows]x[%k]xf32>
+  %h_view = buffer.view %x16[%numeric_zero] : buffer -> view<[%rows]x[%k]xf16>
+  %local = scf.for %c = [%lane to %k step %c256](%m = %numeric_zero_f : f32) -> (f32) {
     %bc = index.assume %c [lt(%c, %k)] : index
     %v = view.load %x_view[%row, %bc] : view<[%rows]x[%k]xf32> -> f32
     %a = scalar.absf %v : f32
@@ -51,7 +51,7 @@ kernel.def export("v_row_scale_f16") @v_row_scale_f16(%rows: index) {
   }
   %first = index.cmp eq, %lane, %c0 : index
   scf.if %first {
-    %s_view = buffer.view %scales[%zero] : buffer -> view<[%rows]x2xf32>
+    %s_view = buffer.view %scales[%numeric_zero] : buffer -> view<[%rows]x2xf32>
     view.store %scale, %s_view[%row, %c0] : f32, view<[%rows]x2xf32>
     view.store %inverse, %s_view[%row, %c1] : f32, view<[%rows]x2xf32>
   }
@@ -75,8 +75,8 @@ kernel.def export("v_pixels_0p5_0p5_0p5") @v_pixels_0p5_0p5_0p5(%n: index) {
   %live = index.cmp ult, %i, %n : index
   scf.if %live {
     %bi = index.assume %i [lt(%i, %n)] : index
-    %zero = index.constant 0 : offset
-    %sv = buffer.view %src[%zero] : buffer -> view<[%n]xi8>
+    %numeric_zero = index.constant 0 : offset
+    %sv = buffer.view %src[%numeric_zero] : buffer -> view<[%n]xi8>
     %raw = view.load %sv[%bi] : view<[%n]xi8> -> i8
     %u = scalar.extui %raw : i8 to i32
     %f = scalar.uitofp %u : i32 to f32
@@ -96,7 +96,7 @@ kernel.def export("v_pixels_0p5_0p5_0p5") @v_pixels_0p5_0p5_0p5(%n: index) {
     %b12 = scf.select %is1, %b1, %b2 : f32
     %b = scf.select %is0, %b0, %b12 : f32
     %r = scalar.fmaf %f, %a, %b : f32
-    %yv = buffer.view %y[%zero] : buffer -> view<[%n]xf32>
+    %yv = buffer.view %y[%numeric_zero] : buffer -> view<[%n]xf32>
     view.store %r, %yv[%bi] : f32, view<[%n]xf32>
   }
   kernel.return
@@ -114,7 +114,7 @@ kernel.def export("v_patch_16_1152_f32_block2_dual_bias") @v_patch_16_1152_f32_b
   %t = index.assume %t_id [lt(%t_id, %tokens)] : index
   %lid = kernel.workitem.id<x> : index
   %lane = index.assume %lid [range(%lid, 0, 255)] : index
-  %zero = index.constant 0 : offset
+  %numeric_zero = index.constant 0 : offset
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index
   %c3 = index.constant 3 : index
@@ -140,10 +140,10 @@ kernel.def export("v_patch_16_1152_f32_block2_dual_bias") @v_patch_16_1152_f32_b
   %px = index.madd %tx, %c2o, %dx : index
   %stage_bytes = index.constant 3072 : offset
   %stage = buffer.alloca<workgroup> align(16) %stage_bytes : buffer
-  %sv = buffer.view %stage[%zero] : buffer -> view<768xf32>
+  %sv = buffer.view %stage[%numeric_zero] : buffer -> view<768xf32>
   %rows_px = index.mul %tokens, %c1 : index
   %pix_n = index.constant 268435456 : index
-  %pv = buffer.view %pix[%zero] : buffer -> view<[%pix_n]xf32>
+  %pv = buffer.view %pix[%numeric_zero] : buffer -> view<[%pix_n]xf32>
   %y0 = index.mul %py, %cP : index
   %x0 = index.mul %px, %cP : index
   scf.for %i = [%lane to %cKP step %c256] {
@@ -169,9 +169,9 @@ kernel.def export("v_patch_16_1152_f32_block2_dual_bias") @v_patch_16_1152_f32_b
   }
   kernel.barrier<workgroup> scope(workgroup) ordering(acq_rel)
   %wn = index.constant 884736 : index
-  %wv = buffer.view %w[%zero] : buffer -> view<[%wn]xf32>
-  %wv2 = buffer.view %w2[%zero] : buffer -> view<[%wn]xf32>
-  %yv = buffer.view %y[%zero] : buffer -> view<[%tokens]x1152xf32>
+  %wv = buffer.view %w[%numeric_zero] : buffer -> view<[%wn]xf32>
+  %wv2 = buffer.view %w2[%numeric_zero] : buffer -> view<[%wn]xf32>
+  %yv = buffer.view %y[%numeric_zero] : buffer -> view<[%tokens]x1152xf32>
   scf.for %e = [%lane to %cE step %c256] {
     %be = index.assume %e [lt(%e, %cE)] : index
     %wrow = index.mul %be, %cK : index
@@ -186,7 +186,7 @@ kernel.def export("v_patch_16_1152_f32_block2_dual_bias") @v_patch_16_1152_f32_b
       %na = scalar.fmaf %wks, %xk, %a : f32
       scf.yield %na : f32
     }
-    %bview = buffer.view %b[%zero] : buffer -> view<1152xf32>
+    %bview = buffer.view %b[%numeric_zero] : buffer -> view<1152xf32>
     %bb = view.load %bview[%be] : view<1152xf32> -> f32
     %out = scalar.addf %acc, %bb : f32
     view.store %out, %yv[%t, %be] : f32, view<[%tokens]x1152xf32>
@@ -206,7 +206,7 @@ kernel.def export("v_pos_interp_1152_48_block2_ac") @v_pos_interp_1152_48_block2
   %t = index.assume %t_id [lt(%t_id, %tokens)] : index
   %lid = kernel.workitem.id<x> : index
   %lane = index.assume %lid [range(%lid, 0, 255)] : index
-  %zero = index.constant 0 : offset
+  %numeric_zero = index.constant 0 : offset
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index
   %c256 = index.constant 256 : index
@@ -272,8 +272,8 @@ kernel.def export("v_pos_interp_1152_48_block2_ac") @v_pos_interp_1152_48_block2
   %fy0 = scalar.subf %onef, %py_fr : f32
   %fx1 = scalar.addf %px_fr, %zf : f32
   %fx0 = scalar.subf %onef, %px_fr : f32
-  %tv = buffer.view %tab[%zero] : buffer -> view<48x48x1152xf32>
-  %yv = buffer.view %y[%zero] : buffer -> view<[%tokens]x1152xf32>
+  %tv = buffer.view %tab[%numeric_zero] : buffer -> view<48x48x1152xf32>
+  %yv = buffer.view %y[%numeric_zero] : buffer -> view<[%tokens]x1152xf32>
   scf.for %e = [%lane to %cE step %c256] {
     %be = index.assume %e [lt(%e, %cE)] : index
     %v00 = view.load %tv[%py_i0, %px_i0, %be] : view<48x48x1152xf32> -> f32
@@ -303,14 +303,14 @@ kernel.def export("v_norm_ln_1152") @v_norm_ln_1152(%rows: index) {
   %row = index.assume %row_id [lt(%row_id, %rows)] : index
   %lane_id = kernel.workitem.id<x> : index
   %lane = index.assume %lane_id [range(%lane_id, 0, 255)] : index
-  %zero = index.constant 0 : offset
+  %numeric_zero = index.constant 0 : offset
   %c0 = index.constant 0 : index
   %groups = index.constant 36 : index
-  %zero_f = scalar.constant 0.0 : f32
+  %numeric_zero_f = scalar.constant 0.0 : f32
   %zero32 = vector.splatf 0.0 : vector<32xf32>
   %count = scalar.constant 1152.0 : f32
   %active = index.cmp ult, %lane, %groups : index
-  %x_view = buffer.view %x[%zero] : buffer -> view<[%rows]x36x32xf32>
+  %x_view = buffer.view %x[%numeric_zero] : buffer -> view<[%rows]x36x32xf32>
   %xv = scf.if %active -> (vector<32xf32>) {
     %bl = index.assume %lane [range(%lane, 0, 35)] : index
     %a = vector.load %x_view[%row, %bl, %c0] : view<[%rows]x36x32xf32> -> vector<32xf32>
@@ -318,14 +318,14 @@ kernel.def export("v_norm_ln_1152") @v_norm_ln_1152(%rows: index) {
   } else {
     scf.yield %zero32 : vector<32xf32>
   }
-  %xlocal = vector.reduce<addf> %xv, %zero_f : vector<32xf32>, f32
+  %xlocal = vector.reduce<addf> %xv, %numeric_zero_f : vector<32xf32>, f32
   %xsum = kernel.workgroup.reduce<addf> %xlocal : f32
   %xmean = scalar.divf %xsum, %count : f32
   %xmeans = vector.splat %xmean : vector<32xf32>
   %xd = vector.subf %xv, %xmeans : vector<32xf32>
   %xc = scf.select %active, %xd, %zero32 : vector<32xf32>
   %sq = vector.mulf %xc, %xc : vector<32xf32>
-  %local = vector.reduce<addf> %sq, %zero_f : vector<32xf32>, f32
+  %local = vector.reduce<addf> %sq, %numeric_zero_f : vector<32xf32>, f32
   %sum = kernel.workgroup.reduce<addf> %local : f32
   %mean = scalar.divf %sum, %count : f32
   %eps = scalar.constant 9.9999999747524271e-07 : f32
@@ -335,13 +335,13 @@ kernel.def export("v_norm_ln_1152") @v_norm_ln_1152(%rows: index) {
   scf.if %active {
     %bl = index.assume %lane [range(%lane, 0, 35)] : index
     %xn = vector.mulf %xc, %invs : vector<32xf32>
-    %w_view = buffer.view %w[%zero] : buffer -> view<36x32xf32>
-    %b_view = buffer.view %b[%zero] : buffer -> view<36x32xf32>
+    %w_view = buffer.view %w[%numeric_zero] : buffer -> view<36x32xf32>
+    %b_view = buffer.view %b[%numeric_zero] : buffer -> view<36x32xf32>
     %wv = vector.load %w_view[%bl, %c0] : view<36x32xf32> -> vector<32xf32>
     %bv = vector.load %b_view[%bl, %c0] : view<36x32xf32> -> vector<32xf32>
     %xw = vector.mulf %xn, %wv : vector<32xf32>
     %r = vector.addf %xw, %bv : vector<32xf32>
-    %y_view = buffer.view %y[%zero] : buffer -> view<[%rows]x36x32xf32>
+    %y_view = buffer.view %y[%numeric_zero] : buffer -> view<[%rows]x36x32xf32>
     vector.store %r, %y_view[%row, %bl, %c0] : vector<32xf32>, view<[%rows]x36x32xf32>
   }
   kernel.return
@@ -360,8 +360,8 @@ kernel.def export("v_gemm_bf16_store_1152x3456") @v_gemm_bf16_store_1152x3456(%r
   %k = index.constant 1152 : index
   %n = index.constant 3456 : index
   %origin = index.constant 0 : offset
-  %two = index.constant 2 : offset
-  %sixteen = index.constant 16 : offset
+  %numeric_two = index.constant 2 : offset
+  %numeric_sixteen = index.constant 16 : offset
   %block_bytes = index.constant 64 : offset
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index
@@ -403,8 +403,8 @@ kernel.def export("v_gemm_bf16_store_1152x3456") @v_gemm_bf16_store_1152x3456(%r
   // 64x64 output tile with the full row stride n.
   %y_layout = encoding.layout.strided [%n, %c1] : encoding<layout>
   %tile_first = index.madd %row_origin, %n, %out_origin : index
-  %four = index.constant 4 : offset
-  %tile_offset = index.scale %tile_first, %four : index, offset -> offset
+  %numeric_four = index.constant 4 : offset
+  %tile_offset = index.scale %tile_first, %numeric_four : index, offset -> offset
   %y_view = buffer.view %y[%tile_offset] : buffer -> view<64x64xf32, %y_layout>
   %bounded_wave_row = index.assume %wave_row [range(%wave_row, 0, 48)] : index
   %bounded_wave_out = index.assume %wave_out [range(%wave_out, 0, 32)] : index
@@ -518,15 +518,15 @@ kernel.def export("v_bias_none_3456") @v_bias_none_3456(%rows: index) {
   %live = index.cmp ult, %c, %cols : index
   scf.if %live {
     %bc = index.assume %c [lt(%c, %cols)] : index
-    %zero = index.constant 0 : offset
+    %numeric_zero = index.constant 0 : offset
     %zf = scalar.constant 0.0 : f32
-    %xv = buffer.view %x[%zero] : buffer -> view<[%rows]x3456xf32>
-    %bv = buffer.view %bias[%zero] : buffer -> view<3456xf32>
+    %xv = buffer.view %x[%numeric_zero] : buffer -> view<[%rows]x3456xf32>
+    %bv = buffer.view %bias[%numeric_zero] : buffer -> view<3456xf32>
     %x0 = view.load %xv[%row, %bc] : view<[%rows]x3456xf32> -> f32
     %b0 = view.load %bv[%bc] : view<3456xf32> -> f32
     %a = scalar.addf %x0, %b0 : f32
     %r = scalar.addf %a, %zf : f32
-    %yv = buffer.view %y[%zero] : buffer -> view<[%rows]x3456xf32>
+    %yv = buffer.view %y[%numeric_zero] : buffer -> view<[%rows]x3456xf32>
     view.store %r, %yv[%row, %bc] : f32, view<[%rows]x3456xf32>
   }
   kernel.return
@@ -543,7 +543,7 @@ kernel.def export("v_rope_qwen_vision_72x16_s3456_o0_block2") @v_rope_qwen_visio
   %t = index.assume %t_id [lt(%t_id, %tokens)] : index
   %lid = kernel.workitem.id<x> : index
   %lane = index.assume %lid [range(%lid, 0, 255)] : index
-  %zero = index.constant 0 : offset
+  %numeric_zero = index.constant 0 : offset
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index
   %c256 = index.constant 256 : index
@@ -573,7 +573,7 @@ kernel.def export("v_rope_qwen_vision_72x16_s3456_o0_block2") @v_rope_qwen_visio
   %pyf = scalar.sitofp %pyo : i32 to f32
   %two_pi = scalar.constant 6.2831853071795862 : f32
   %inv_two_pi = scalar.constant 0.15915494309189535 : f32
-  %xv = buffer.view %x[%zero] : buffer -> view<[%tokens]x3456xf32>
+  %xv = buffer.view %x[%numeric_zero] : buffer -> view<[%tokens]x3456xf32>
   %cq = index.constant 18 : index
   %chalf = index.constant 36 : index
   %lnth = scalar.constant 18.420680743952367 : f32
@@ -631,7 +631,7 @@ kernel.def export("v_rope_qwen_vision_72x16_s3456_o1152_block2") @v_rope_qwen_vi
   %t = index.assume %t_id [lt(%t_id, %tokens)] : index
   %lid = kernel.workitem.id<x> : index
   %lane = index.assume %lid [range(%lid, 0, 255)] : index
-  %zero = index.constant 0 : offset
+  %numeric_zero = index.constant 0 : offset
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index
   %c256 = index.constant 256 : index
@@ -661,7 +661,7 @@ kernel.def export("v_rope_qwen_vision_72x16_s3456_o1152_block2") @v_rope_qwen_vi
   %pyf = scalar.sitofp %pyo : i32 to f32
   %two_pi = scalar.constant 6.2831853071795862 : f32
   %inv_two_pi = scalar.constant 0.15915494309189535 : f32
-  %xv = buffer.view %x[%zero] : buffer -> view<[%tokens]x3456xf32>
+  %xv = buffer.view %x[%numeric_zero] : buffer -> view<[%tokens]x3456xf32>
   %cq = index.constant 18 : index
   %chalf = index.constant 36 : index
   %lnth = scalar.constant 18.420680743952367 : f32
@@ -722,7 +722,7 @@ kernel.def export("v_attn_72x16_s3456_0_1152_2304") @v_attn_72x16_s3456_0_1152_2
   %h = index.assume %h_id [range(%h_id, 0, 15)] : index
   %lid = kernel.workitem.id<x> : index
   %lane = index.assume %lid [range(%lid, 0, 31)] : index
-  %zero = index.constant 0 : offset
+  %numeric_zero = index.constant 0 : offset
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index
   %c32 = index.constant 32 : index
@@ -731,9 +731,9 @@ kernel.def export("v_attn_72x16_s3456_0_1152_2304") @v_attn_72x16_s3456_0_1152_2
   %neg_big = scalar.constant -3.0000000000000001e+38 : f32
   %scale = scalar.constant 0.11785113019775792 : f32
   %zero32 = vector.splatf 0.0 : vector<8xf32>
-  %qv = buffer.view %q[%zero] : buffer -> view<[%tokens]x3456xf32>
-  %kv = buffer.view %k[%zero] : buffer -> view<[%tokens]x3456xf32>
-  %vv = buffer.view %v[%zero] : buffer -> view<[%tokens]x3456xf32>
+  %qv = buffer.view %q[%numeric_zero] : buffer -> view<[%tokens]x3456xf32>
+  %kv = buffer.view %k[%numeric_zero] : buffer -> view<[%tokens]x3456xf32>
+  %vv = buffer.view %v[%numeric_zero] : buffer -> view<[%tokens]x3456xf32>
   %cOQ = index.constant 0 : index
   %cOK = index.constant 1152 : index
   %cOV = index.constant 2304 : index
@@ -927,12 +927,12 @@ kernel.def export("v_attn_72x16_s3456_0_1152_2304") @v_attn_72x16_s3456_0_1152_2
   %cl = scalar.expf<afn> %dml : f32
   %lw = scalar.mulf %l_l, %cl : f32
   %lg = kernel.subgroup.reduce<addf> %lw : f32
-  %one = scalar.constant 1.0 : f32
-  %invl = scalar.divf %one, %lg : f32
+  %numeric_one = scalar.constant 1.0 : f32
+  %invl = scalar.divf %numeric_one, %lg : f32
   %clv = vector.splat %cl : vector<8xf32>
   %stage_bytes = index.constant 9216 : offset
   %stage = buffer.alloca<workgroup> align(16) %stage_bytes : buffer
-  %st = buffer.view %stage[%zero] : buffer -> view<32x72xf32>
+  %st = buffer.view %stage[%numeric_zero] : buffer -> view<32x72xf32>
   %aw0 = vector.mulf %acc0_l, %clv : vector<8xf32>
   %sc0 = index.constant 0 : index
   vector.store %aw0, %st[%lane, %sc0] : vector<8xf32>, view<32x72xf32>
@@ -961,7 +961,7 @@ kernel.def export("v_attn_72x16_s3456_0_1152_2304") @v_attn_72x16_s3456_0_1152_2
   %sc8 = index.constant 64 : index
   vector.store %aw8, %st[%lane, %sc8] : vector<8xf32>, view<32x72xf32>
   kernel.barrier<workgroup> scope(workgroup) ordering(acq_rel)
-  %ov = buffer.view %o[%zero] : buffer -> view<[%tokens]x1152xf32>
+  %ov = buffer.view %o[%numeric_zero] : buffer -> view<[%tokens]x1152xf32>
   %ocol0 = index.mul %h, %cD : index
   scf.for %col = [%lane to %cD step %c32] {
     %bcol = index.assume %col [lt(%col, %cD)] : index
@@ -992,8 +992,8 @@ kernel.def export("v_gemm_bf16_store_1152x1152") @v_gemm_bf16_store_1152x1152(%r
   %k = index.constant 1152 : index
   %n = index.constant 1152 : index
   %origin = index.constant 0 : offset
-  %two = index.constant 2 : offset
-  %sixteen = index.constant 16 : offset
+  %numeric_two = index.constant 2 : offset
+  %numeric_sixteen = index.constant 16 : offset
   %block_bytes = index.constant 64 : offset
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index
@@ -1035,8 +1035,8 @@ kernel.def export("v_gemm_bf16_store_1152x1152") @v_gemm_bf16_store_1152x1152(%r
   // 64x64 output tile with the full row stride n.
   %y_layout = encoding.layout.strided [%n, %c1] : encoding<layout>
   %tile_first = index.madd %row_origin, %n, %out_origin : index
-  %four = index.constant 4 : offset
-  %tile_offset = index.scale %tile_first, %four : index, offset -> offset
+  %numeric_four = index.constant 4 : offset
+  %tile_offset = index.scale %tile_first, %numeric_four : index, offset -> offset
   %y_view = buffer.view %y[%tile_offset] : buffer -> view<64x64xf32, %y_layout>
   %bounded_wave_row = index.assume %wave_row [range(%wave_row, 0, 48)] : index
   %bounded_wave_out = index.assume %wave_out [range(%wave_out, 0, 32)] : index
@@ -1150,15 +1150,15 @@ kernel.def export("v_bias_none_1152") @v_bias_none_1152(%rows: index) {
   %live = index.cmp ult, %c, %cols : index
   scf.if %live {
     %bc = index.assume %c [lt(%c, %cols)] : index
-    %zero = index.constant 0 : offset
+    %numeric_zero = index.constant 0 : offset
     %zf = scalar.constant 0.0 : f32
-    %xv = buffer.view %x[%zero] : buffer -> view<[%rows]x1152xf32>
-    %bv = buffer.view %bias[%zero] : buffer -> view<1152xf32>
+    %xv = buffer.view %x[%numeric_zero] : buffer -> view<[%rows]x1152xf32>
+    %bv = buffer.view %bias[%numeric_zero] : buffer -> view<1152xf32>
     %x0 = view.load %xv[%row, %bc] : view<[%rows]x1152xf32> -> f32
     %b0 = view.load %bv[%bc] : view<1152xf32> -> f32
     %a = scalar.addf %x0, %b0 : f32
     %r = scalar.addf %a, %zf : f32
-    %yv = buffer.view %y[%zero] : buffer -> view<[%rows]x1152xf32>
+    %yv = buffer.view %y[%numeric_zero] : buffer -> view<[%rows]x1152xf32>
     view.store %r, %yv[%row, %bc] : f32, view<[%rows]x1152xf32>
   }
   kernel.return
@@ -1180,13 +1180,13 @@ kernel.def export("v_ew_add") @v_ew_add(%n: index) {
   %live = index.cmp ult, %i, %n : index
   scf.if %live {
     %bi = index.assume %i [lt(%i, %n)] : index
-    %zero = index.constant 0 : offset
-    %xv = buffer.view %x[%zero] : buffer -> view<[%n]xf32>
+    %numeric_zero = index.constant 0 : offset
+    %xv = buffer.view %x[%numeric_zero] : buffer -> view<[%n]xf32>
     %a = view.load %xv[%bi] : view<[%n]xf32> -> f32
-    %bview = buffer.view %b[%zero] : buffer -> view<[%n]xf32>
+    %bview = buffer.view %b[%numeric_zero] : buffer -> view<[%n]xf32>
     %bv = view.load %bview[%bi] : view<[%n]xf32> -> f32
     %r = scalar.addf %a, %bv : f32
-    %yv = buffer.view %y[%zero] : buffer -> view<[%n]xf32>
+    %yv = buffer.view %y[%numeric_zero] : buffer -> view<[%n]xf32>
     view.store %r, %yv[%bi] : f32, view<[%n]xf32>
   }
   kernel.return
@@ -1206,7 +1206,7 @@ kernel.def export("v_gemm_any_bf16_1152x4304") @v_gemm_any_bf16_1152x4304(%rows:
   kernel.launch.config workgroups(%row_tiles, %col_tiles, %c1) workgroup_size(%c64, %c1, %c1) : index
 } launch(%rows_arg: index, %k_arg: index, %n_arg: index, %x: buffer, %scales: buffer, %w: buffer, %y: buffer) {
   %rows = index.assume %rows_arg [range(%rows_arg, 1, 65536)] : index
-  %zero = index.constant 0 : offset
+  %numeric_zero = index.constant 0 : offset
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index
   %c8 = index.constant 8 : index
@@ -1226,9 +1226,9 @@ kernel.def export("v_gemm_any_bf16_1152x4304") @v_gemm_any_bf16_1152x4304(%rows:
   %colc = index.min %col, %nlast : index
   %wcol = index.assume %colc [range(%colc, 0, 4303)] : index
   %row0 = index.mul %rt_id, %c16 : index
-  %x_view = buffer.view %x[%zero] : buffer -> view<[%rows]x1152xf16>
-  %w_view = buffer.view %w[%zero] : buffer -> view<4304x1152xbf16>
-  %s_view = buffer.view %scales[%zero] : buffer -> view<[%rows]x2xf32>
+  %x_view = buffer.view %x[%numeric_zero] : buffer -> view<[%rows]x1152xf16>
+  %w_view = buffer.view %w[%numeric_zero] : buffer -> view<4304x1152xbf16>
+  %s_view = buffer.view %scales[%numeric_zero] : buffer -> view<[%rows]x2xf32>
   %rlast = index.sub %rows, %c1 : index
   %r0, %r1, %r2, %r3, %r4, %r5, %r6, %r7, %r8, %r9, %r10, %r11, %r12, %r13, %r14, %r15 = scf.for %kk = [%c0 to %ck step %c8](%a0 = %zf : f32, %a1 = %zf : f32, %a2 = %zf : f32, %a3 = %zf : f32, %a4 = %zf : f32, %a5 = %zf : f32, %a6 = %zf : f32, %a7 = %zf : f32, %a8 = %zf : f32, %a9 = %zf : f32, %a10 = %zf : f32, %a11 = %zf : f32, %a12 = %zf : f32, %a13 = %zf : f32, %a14 = %zf : f32, %a15 = %zf : f32) -> (f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32) {
     %bk = index.assume %kk [range(%kk, 0, 1144), multiple_of(%kk, 8)] : index
@@ -1364,7 +1364,7 @@ kernel.def export("v_gemm_any_bf16_1152x4304") @v_gemm_any_bf16_1152x4304(%rows:
     %n15 = scalar.addf %a15, %d15 : f32
     scf.yield %n0, %n1, %n2, %n3, %n4, %n5, %n6, %n7, %n8, %n9, %n10, %n11, %n12, %n13, %n14, %n15 : f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32
   }
-  %y_view = buffer.view %y[%zero] : buffer -> view<[%rows]x4304xf32>
+  %y_view = buffer.view %y[%numeric_zero] : buffer -> view<[%rows]x4304xf32>
   %ro0 = index.constant 0 : index
   %orow0 = index.add %row0, %ro0 : index
   %olive0 = index.cmp ult, %orow0, %rows : index
@@ -1546,10 +1546,10 @@ kernel.def export("v_bias_gelu_tanh_4304") @v_bias_gelu_tanh_4304(%rows: index) 
   %live = index.cmp ult, %c, %cols : index
   scf.if %live {
     %bc = index.assume %c [lt(%c, %cols)] : index
-    %zero = index.constant 0 : offset
+    %numeric_zero = index.constant 0 : offset
     %zf = scalar.constant 0.0 : f32
-    %xv = buffer.view %x[%zero] : buffer -> view<[%rows]x4304xf32>
-    %bv = buffer.view %bias[%zero] : buffer -> view<4304xf32>
+    %xv = buffer.view %x[%numeric_zero] : buffer -> view<[%rows]x4304xf32>
+    %bv = buffer.view %bias[%numeric_zero] : buffer -> view<4304xf32>
     %x0 = view.load %xv[%row, %bc] : view<[%rows]x4304xf32> -> f32
     %b0 = view.load %bv[%bc] : view<4304xf32> -> f32
     %a = scalar.addf %x0, %b0 : f32
@@ -1562,10 +1562,10 @@ kernel.def export("v_bias_gelu_tanh_4304") @v_bias_gelu_tanh_4304(%rows: index) 
     %z = scalar.mulf %inner1, %k2 : f32
     %nz = scalar.negf %z : f32
     %ez = scalar.expf<afn> %nz : f32
-    %one = scalar.constant 1.0 : f32
-    %den = scalar.addf %ez, %one : f32
+    %numeric_one = scalar.constant 1.0 : f32
+    %den = scalar.addf %ez, %numeric_one : f32
     %r = scalar.divf %a, %den : f32
-    %yv = buffer.view %y[%zero] : buffer -> view<[%rows]x4304xf32>
+    %yv = buffer.view %y[%numeric_zero] : buffer -> view<[%rows]x4304xf32>
     view.store %r, %yv[%row, %bc] : f32, view<[%rows]x4304xf32>
   }
   kernel.return
@@ -1585,7 +1585,7 @@ kernel.def export("v_gemm_any_bf16_4304x1152") @v_gemm_any_bf16_4304x1152(%rows:
   kernel.launch.config workgroups(%row_tiles, %col_tiles, %c1) workgroup_size(%c64, %c1, %c1) : index
 } launch(%rows_arg: index, %k_arg: index, %n_arg: index, %x: buffer, %scales: buffer, %w: buffer, %y: buffer) {
   %rows = index.assume %rows_arg [range(%rows_arg, 1, 65536)] : index
-  %zero = index.constant 0 : offset
+  %numeric_zero = index.constant 0 : offset
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index
   %c8 = index.constant 8 : index
@@ -1605,9 +1605,9 @@ kernel.def export("v_gemm_any_bf16_4304x1152") @v_gemm_any_bf16_4304x1152(%rows:
   %colc = index.min %col, %nlast : index
   %wcol = index.assume %colc [range(%colc, 0, 1151)] : index
   %row0 = index.mul %rt_id, %c16 : index
-  %x_view = buffer.view %x[%zero] : buffer -> view<[%rows]x4304xf16>
-  %w_view = buffer.view %w[%zero] : buffer -> view<1152x4304xbf16>
-  %s_view = buffer.view %scales[%zero] : buffer -> view<[%rows]x2xf32>
+  %x_view = buffer.view %x[%numeric_zero] : buffer -> view<[%rows]x4304xf16>
+  %w_view = buffer.view %w[%numeric_zero] : buffer -> view<1152x4304xbf16>
+  %s_view = buffer.view %scales[%numeric_zero] : buffer -> view<[%rows]x2xf32>
   %rlast = index.sub %rows, %c1 : index
   %r0, %r1, %r2, %r3, %r4, %r5, %r6, %r7, %r8, %r9, %r10, %r11, %r12, %r13, %r14, %r15 = scf.for %kk = [%c0 to %ck step %c8](%a0 = %zf : f32, %a1 = %zf : f32, %a2 = %zf : f32, %a3 = %zf : f32, %a4 = %zf : f32, %a5 = %zf : f32, %a6 = %zf : f32, %a7 = %zf : f32, %a8 = %zf : f32, %a9 = %zf : f32, %a10 = %zf : f32, %a11 = %zf : f32, %a12 = %zf : f32, %a13 = %zf : f32, %a14 = %zf : f32, %a15 = %zf : f32) -> (f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32) {
     %bk = index.assume %kk [range(%kk, 0, 4296), multiple_of(%kk, 8)] : index
@@ -1743,7 +1743,7 @@ kernel.def export("v_gemm_any_bf16_4304x1152") @v_gemm_any_bf16_4304x1152(%rows:
     %n15 = scalar.addf %a15, %d15 : f32
     scf.yield %n0, %n1, %n2, %n3, %n4, %n5, %n6, %n7, %n8, %n9, %n10, %n11, %n12, %n13, %n14, %n15 : f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32
   }
-  %y_view = buffer.view %y[%zero] : buffer -> view<[%rows]x1152xf32>
+  %y_view = buffer.view %y[%numeric_zero] : buffer -> view<[%rows]x1152xf32>
   %ro0 = index.constant 0 : index
   %orow0 = index.add %row0, %ro0 : index
   %olive0 = index.cmp ult, %orow0, %rows : index
@@ -1920,8 +1920,8 @@ kernel.def export("v_gemm_bf16_store_4608x4608") @v_gemm_bf16_store_4608x4608(%r
   %k = index.constant 4608 : index
   %n = index.constant 4608 : index
   %origin = index.constant 0 : offset
-  %two = index.constant 2 : offset
-  %sixteen = index.constant 16 : offset
+  %numeric_two = index.constant 2 : offset
+  %numeric_sixteen = index.constant 16 : offset
   %block_bytes = index.constant 64 : offset
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index
@@ -1963,8 +1963,8 @@ kernel.def export("v_gemm_bf16_store_4608x4608") @v_gemm_bf16_store_4608x4608(%r
   // 64x64 output tile with the full row stride n.
   %y_layout = encoding.layout.strided [%n, %c1] : encoding<layout>
   %tile_first = index.madd %row_origin, %n, %out_origin : index
-  %four = index.constant 4 : offset
-  %tile_offset = index.scale %tile_first, %four : index, offset -> offset
+  %numeric_four = index.constant 4 : offset
+  %tile_offset = index.scale %tile_first, %numeric_four : index, offset -> offset
   %y_view = buffer.view %y[%tile_offset] : buffer -> view<64x64xf32, %y_layout>
   %bounded_wave_row = index.assume %wave_row [range(%wave_row, 0, 48)] : index
   %bounded_wave_out = index.assume %wave_out [range(%wave_out, 0, 32)] : index
@@ -2078,10 +2078,10 @@ kernel.def export("v_bias_gelu_tanh_4608") @v_bias_gelu_tanh_4608(%rows: index) 
   %live = index.cmp ult, %c, %cols : index
   scf.if %live {
     %bc = index.assume %c [lt(%c, %cols)] : index
-    %zero = index.constant 0 : offset
+    %numeric_zero = index.constant 0 : offset
     %zf = scalar.constant 0.0 : f32
-    %xv = buffer.view %x[%zero] : buffer -> view<[%rows]x4608xf32>
-    %bv = buffer.view %bias[%zero] : buffer -> view<4608xf32>
+    %xv = buffer.view %x[%numeric_zero] : buffer -> view<[%rows]x4608xf32>
+    %bv = buffer.view %bias[%numeric_zero] : buffer -> view<4608xf32>
     %x0 = view.load %xv[%row, %bc] : view<[%rows]x4608xf32> -> f32
     %b0 = view.load %bv[%bc] : view<4608xf32> -> f32
     %a = scalar.addf %x0, %b0 : f32
@@ -2094,10 +2094,10 @@ kernel.def export("v_bias_gelu_tanh_4608") @v_bias_gelu_tanh_4608(%rows: index) 
     %z = scalar.mulf %inner1, %k2 : f32
     %nz = scalar.negf %z : f32
     %ez = scalar.expf<afn> %nz : f32
-    %one = scalar.constant 1.0 : f32
-    %den = scalar.addf %ez, %one : f32
+    %numeric_one = scalar.constant 1.0 : f32
+    %den = scalar.addf %ez, %numeric_one : f32
     %r = scalar.divf %a, %den : f32
-    %yv = buffer.view %y[%zero] : buffer -> view<[%rows]x4608xf32>
+    %yv = buffer.view %y[%numeric_zero] : buffer -> view<[%rows]x4608xf32>
     view.store %r, %yv[%row, %bc] : f32, view<[%rows]x4608xf32>
   }
   kernel.return
@@ -2116,8 +2116,8 @@ kernel.def export("v_gemm_bf16_store_4608x2048") @v_gemm_bf16_store_4608x2048(%r
   %k = index.constant 4608 : index
   %n = index.constant 2048 : index
   %origin = index.constant 0 : offset
-  %two = index.constant 2 : offset
-  %sixteen = index.constant 16 : offset
+  %numeric_two = index.constant 2 : offset
+  %numeric_sixteen = index.constant 16 : offset
   %block_bytes = index.constant 64 : offset
   %c0 = index.constant 0 : index
   %c1 = index.constant 1 : index
@@ -2159,8 +2159,8 @@ kernel.def export("v_gemm_bf16_store_4608x2048") @v_gemm_bf16_store_4608x2048(%r
   // 64x64 output tile with the full row stride n.
   %y_layout = encoding.layout.strided [%n, %c1] : encoding<layout>
   %tile_first = index.madd %row_origin, %n, %out_origin : index
-  %four = index.constant 4 : offset
-  %tile_offset = index.scale %tile_first, %four : index, offset -> offset
+  %numeric_four = index.constant 4 : offset
+  %tile_offset = index.scale %tile_first, %numeric_four : index, offset -> offset
   %y_view = buffer.view %y[%tile_offset] : buffer -> view<64x64xf32, %y_layout>
   %bounded_wave_row = index.assume %wave_row [range(%wave_row, 0, 48)] : index
   %bounded_wave_out = index.assume %wave_out [range(%wave_out, 0, 32)] : index
@@ -2274,15 +2274,15 @@ kernel.def export("v_bias_none_2048") @v_bias_none_2048(%rows: index) {
   %live = index.cmp ult, %c, %cols : index
   scf.if %live {
     %bc = index.assume %c [lt(%c, %cols)] : index
-    %zero = index.constant 0 : offset
+    %numeric_zero = index.constant 0 : offset
     %zf = scalar.constant 0.0 : f32
-    %xv = buffer.view %x[%zero] : buffer -> view<[%rows]x2048xf32>
-    %bv = buffer.view %bias[%zero] : buffer -> view<2048xf32>
+    %xv = buffer.view %x[%numeric_zero] : buffer -> view<[%rows]x2048xf32>
+    %bv = buffer.view %bias[%numeric_zero] : buffer -> view<2048xf32>
     %x0 = view.load %xv[%row, %bc] : view<[%rows]x2048xf32> -> f32
     %b0 = view.load %bv[%bc] : view<2048xf32> -> f32
     %a = scalar.addf %x0, %b0 : f32
     %r = scalar.addf %a, %zf : f32
-    %yv = buffer.view %y[%zero] : buffer -> view<[%rows]x2048xf32>
+    %yv = buffer.view %y[%numeric_zero] : buffer -> view<[%rows]x2048xf32>
     view.store %r, %yv[%row, %bc] : f32, view<[%rows]x2048xf32>
   }
   kernel.return
@@ -2297,8 +2297,8 @@ kernel.def export("v_resize_bicubic_h_hdr") @v_resize_bicubic_h_hdr(%out_w: inde
   %groups = index.div %n_up, %c256 : index
   kernel.launch.config workgroups(%groups, %c1, %c1) workgroup_size(%c256, %c1, %c1) : index
 } launch(%out_n_arg: index, %other_arg: index, %src: buffer, %dst: buffer) {
-  %zero_h = index.constant 0 : offset
-  %hv = buffer.view %src[%zero_h] : buffer -> view<16xi32>
+  %numeric_zero_h = index.constant 0 : offset
+  %hv = buffer.view %src[%numeric_zero_h] : buffer -> view<16xi32>
   %in_w32 = view.load %hv[0] : view<16xi32> -> i32
   %rows32 = view.load %hv[1] : view<16xi32> -> i32
   %cin32 = view.load %hv[2] : view<16xi32> -> i32
@@ -2320,7 +2320,7 @@ kernel.def export("v_resize_bicubic_h_hdr") @v_resize_bicubic_h_hdr(%out_w: inde
   %i = index.madd %gid, %c256, %lid : index
   %live = index.cmp ult, %i, %count : index
   scf.if %live {
-    %zero = index.constant 0 : offset
+    %numeric_zero = index.constant 0 : offset
     %c0 = index.constant 0 : index
     %c1 = index.constant 1 : index
     %c3 = index.constant 3 : index
@@ -2396,7 +2396,7 @@ kernel.def export("v_resize_bicubic_h_hdr") @v_resize_bicubic_h_hdr(%out_w: inde
     %wnz = scalar.cmpf one, %ww, %zf : f32
     %wdiv = scf.select %wnz, %ww, %onef : f32
     %srcn = index.constant 268435456 : index
-    %sv = buffer.view %src[%zero] : buffer -> view<[%srcn]xi8>
+    %sv = buffer.view %src[%numeric_zero] : buffer -> view<[%srcn]xi8>
     %bias = scalar.constant 2097152 : i32
     %s0, %s1, %s2 = scf.for %xi = [%xlo to %xhi step %c1](%a0 = %bias : i32, %a1 = %bias : i32, %a2 = %bias : i32) -> (i32, i32, i32) {
       %xii = index.cast %xi : index to i32
@@ -2452,7 +2452,7 @@ kernel.def export("v_resize_bicubic_h_hdr") @v_resize_bicubic_h_hdr(%out_w: inde
     %c255i = scalar.constant 255 : i32
     %dst_idx = index.madd %row, %out_n, %o : index
     %dstn = index.constant 268435456 : index
-    %dv = buffer.view %dst[%zero] : buffer -> view<[%dstn]xi8>
+    %dv = buffer.view %dst[%numeric_zero] : buffer -> view<[%dstn]xi8>
     %de0 = index.mul %dst_idx, %c3 : index
     %c2x = index.constant 2 : index
     %q0a = scalar.shrsi %s0, %sh : i32
@@ -2489,8 +2489,8 @@ kernel.def export("v_resize_bicubic_v_hdr") @v_resize_bicubic_v_hdr(%out_h: inde
   %groups = index.div %n_up, %c256 : index
   kernel.launch.config workgroups(%groups, %c1, %c1) workgroup_size(%c256, %c1, %c1) : index
 } launch(%out_n_arg: index, %other_arg: index, %hdr: buffer, %src: buffer, %dst: buffer) {
-  %zero_h = index.constant 0 : offset
-  %hv = buffer.view %hdr[%zero_h] : buffer -> view<16xi32>
+  %numeric_zero_h = index.constant 0 : offset
+  %hv = buffer.view %hdr[%numeric_zero_h] : buffer -> view<16xi32>
   %in_w32 = view.load %hv[1] : view<16xi32> -> i32
   %rows32 = scalar.constant 1 : i32
   %cin32 = scalar.constant 3 : i32
@@ -2512,7 +2512,7 @@ kernel.def export("v_resize_bicubic_v_hdr") @v_resize_bicubic_v_hdr(%out_h: inde
   %i = index.madd %gid, %c256, %lid : index
   %live = index.cmp ult, %i, %count : index
   scf.if %live {
-    %zero = index.constant 0 : offset
+    %numeric_zero = index.constant 0 : offset
     %c0 = index.constant 0 : index
     %c1 = index.constant 1 : index
     %c3 = index.constant 3 : index
@@ -2588,7 +2588,7 @@ kernel.def export("v_resize_bicubic_v_hdr") @v_resize_bicubic_v_hdr(%out_h: inde
     %wnz = scalar.cmpf one, %ww, %zf : f32
     %wdiv = scf.select %wnz, %ww, %onef : f32
     %srcn = index.constant 268435456 : index
-    %sv = buffer.view %src[%zero] : buffer -> view<[%srcn]xi8>
+    %sv = buffer.view %src[%numeric_zero] : buffer -> view<[%srcn]xi8>
     %bias = scalar.constant 2097152 : i32
     %s0, %s1, %s2 = scf.for %xi = [%xlo to %xhi step %c1](%a0 = %bias : i32, %a1 = %bias : i32, %a2 = %bias : i32) -> (i32, i32, i32) {
       %xii = index.cast %xi : index to i32
@@ -2643,7 +2643,7 @@ kernel.def export("v_resize_bicubic_v_hdr") @v_resize_bicubic_v_hdr(%out_h: inde
     %c255i = scalar.constant 255 : i32
     %dst_idx = index.madd %o_v, %other, %col : index
     %dstn = index.constant 268435456 : index
-    %dv = buffer.view %dst[%zero] : buffer -> view<[%dstn]xi8>
+    %dv = buffer.view %dst[%numeric_zero] : buffer -> view<[%dstn]xi8>
     %de0 = index.mul %dst_idx, %c3 : index
     %c2x = index.constant 2 : index
     %q0a = scalar.shrsi %s0, %sh : i32
@@ -2687,10 +2687,10 @@ kernel.def export("v_copy") @v_copy(%n: index) {
   %live = index.cmp ult, %i, %n : index
   scf.if %live {
     %bi = index.assume %i [lt(%i, %n)] : index
-    %zero = index.constant 0 : offset
-    %xv = buffer.view %x[%zero] : buffer -> view<[%n]xf32>
+    %numeric_zero = index.constant 0 : offset
+    %xv = buffer.view %x[%numeric_zero] : buffer -> view<[%n]xf32>
     %a = view.load %xv[%bi] : view<[%n]xf32> -> f32
-    %yv = buffer.view %y[%zero] : buffer -> view<[%n]xf32>
+    %yv = buffer.view %y[%numeric_zero] : buffer -> view<[%n]xf32>
     view.store %a, %yv[%bi] : f32, view<[%n]xf32>
   }
   kernel.return
@@ -2728,7 +2728,7 @@ command.def public @vision_encode() launch(%weights: buffer, %input: buffer, %ou
   %n_pix = index.mul %img_px, %c3 : index
   %max_rows = index.constant 4096 : index
   %hdr_bytes = index.constant 64 : offset
-  %zero_o = index.constant 0 : offset
+  %numeric_zero_o = index.constant 0 : offset
   %h_w = index.constant 1152 : index
   %h_n = index.mul %Tp, %h_w : index
   %h_bpe = index.constant 4 : offset

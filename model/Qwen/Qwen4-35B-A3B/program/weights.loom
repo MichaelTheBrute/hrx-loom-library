@@ -1692,7 +1692,7 @@ func.def @same(%key: buffer, %name: buffer) -> (i1) {
 }
 
 func.def public @prepare_weight(%key: buffer) -> (i64) {
-  %zero = scalar.constant 0 : i64
+  %numeric_zero = scalar.constant 0 : i64
   %blocks_0 = scalar.constant 0 : i64
   %kind_0 = scalar.constant 0 : i64
   %inb_0 = scalar.constant 0 : i64
@@ -9955,26 +9955,26 @@ func.def public @prepare_weight(%key: buffer) -> (i64) {
   %nfo_351 = scalar.constant 0 : i64
   %off1_352 = scf.select %is351, %nfo_351, %off1_351 : i64
   %src_352 = scf.select %is351, %sk197, %src_351 : buffer
-  %found = scalar.cmpi ne, %blocks_352, %zero : i64
+  %found = scalar.cmpi ne, %blocks_352, %numeric_zero : i64
   %bytes = scf.if %found -> (i64) {
     %source = scalar.constant 0 : i32
     %align = scalar.constant 256 : i64
-    %length = scalar.addi %len_352, %zero : i64
+    %length = scalar.addi %len_352, %numeric_zero : i64
     %key_bytes = buffer.length %src_352
     %key_length = index.cast %key_bytes : offset to i64
-    %first = func.call @input(%source, %src_352, %zero, %key_length, %off1_352, %length, %align) : (i32, buffer, i64, i64, i64, i64, i64) -> (i64)
-    %has2 = scalar.cmpi ne, %len2_352, %zero : i64
+    %first = func.call @input(%source, %src_352, %numeric_zero, %key_length, %off1_352, %length, %align) : (i32, buffer, i64, i64, i64, i64, i64) -> (i64)
+    %has2 = scalar.cmpi ne, %len2_352, %numeric_zero : i64
     %second = scf.if %has2 -> (i64) {
-      %s2 = func.call @input(%source, %src_352, %zero, %key_length, %off2_352, %len2_352, %align) : (i32, buffer, i64, i64, i64, i64, i64) -> (i64)
+      %s2 = func.call @input(%source, %src_352, %numeric_zero, %key_length, %off2_352, %len2_352, %align) : (i32, buffer, i64, i64, i64, i64, i64) -> (i64)
       scf.yield %s2 : i64
     } else {
-      scf.yield %zero : i64
+      scf.yield %numeric_zero : i64
     }
     %want0 = scalar.constant 0 : i64
     %this0 = scalar.cmpi eq, %kind_352, %want0 : i64
     scf.if %this0 {
       %root0 = global.load @root0 : buffer
-      %stage0 = func.call @stage(%root0, %zero) : (buffer, i64) -> (i32)
+      %stage0 = func.call @stage(%root0, %numeric_zero) : (buffer, i64) -> (i32)
       %bk0 = global.load @blocks_key : buffer
       %ik0 = global.load @input_key : buffer
       func.call @config_i64(%stage0, %bk0, %blocks_352) : (i32, buffer, i64)
@@ -9984,7 +9984,7 @@ func.def public @prepare_weight(%key: buffer) -> (i64) {
     %this1 = scalar.cmpi eq, %kind_352, %want1 : i64
     scf.if %this1 {
       %root1 = global.load @root1 : buffer
-      %stage1 = func.call @stage(%root1, %zero) : (buffer, i64) -> (i32)
+      %stage1 = func.call @stage(%root1, %numeric_zero) : (buffer, i64) -> (i32)
       %bk1 = global.load @blocks_key : buffer
       %ik1 = global.load @input_key : buffer
       func.call @config_i64(%stage1, %bk1, %blocks_352) : (i32, buffer, i64)
@@ -9998,7 +9998,7 @@ func.def public @prepare_weight(%key: buffer) -> (i64) {
     %this2 = scalar.cmpi eq, %kind_352, %want2 : i64
     scf.if %this2 {
       %root2 = global.load @root2 : buffer
-      %stage2 = func.call @stage(%root2, %zero) : (buffer, i64) -> (i32)
+      %stage2 = func.call @stage(%root2, %numeric_zero) : (buffer, i64) -> (i32)
       %bk2 = global.load @blocks_key : buffer
       %ik2 = global.load @input_key : buffer
       func.call @config_i64(%stage2, %bk2, %blocks_352) : (i32, buffer, i64)
@@ -10012,7 +10012,7 @@ func.def public @prepare_weight(%key: buffer) -> (i64) {
     %this3 = scalar.cmpi eq, %kind_352, %want3 : i64
     scf.if %this3 {
       %root3 = global.load @root3 : buffer
-      %stage3 = func.call @stage(%root3, %zero) : (buffer, i64) -> (i32)
+      %stage3 = func.call @stage(%root3, %numeric_zero) : (buffer, i64) -> (i32)
       %bk3 = global.load @blocks_key : buffer
       %ik3 = global.load @input_key : buffer
       func.call @config_i64(%stage3, %bk3, %blocks_352) : (i32, buffer, i64)
@@ -10021,7 +10021,7 @@ func.def public @prepare_weight(%key: buffer) -> (i64) {
     %prepared = scalar.muli %blocks_352, %outb_352 : i64
     scf.yield %prepared : i64
   } else {
-    scf.yield %zero : i64
+    scf.yield %numeric_zero : i64
   }
   func.return %bytes : i64
 }
