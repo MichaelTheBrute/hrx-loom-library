@@ -1,0 +1,568 @@
+{
+ "name": "Qwen4-35B-A3B",
+ "arch": "qwen4exp",
+ "gguf": "/home/jfowers/work/2026-12-04-qwen4-35b-optimize/card_live/src/parameter/Qwen4-35B-A3B-Q4_K_M.gguf",
+ "hidden": 2048,
+ "layers": 40,
+ "heads": 16,
+ "kv_heads": 2,
+ "head_dim": 256,
+ "ffn": 512,
+ "vocab": 248320,
+ "context_length": 1048576,
+ "rms_eps": 9.999999974752427e-07,
+ "rope_theta": 10000000.0,
+ "rope_type": "neox",
+ "qk_norm": true,
+ "attn_gate": "fused_q",
+ "post_norms": false,
+ "embed_norm": false,
+ "embed_scale": null,
+ "sliding_window": 0,
+ "sliding_layers": [],
+ "nope_layers": [],
+ "tied_embeddings": false,
+ "eos_id": 248046,
+ "extra_eos_ids": [
+  248044
+ ],
+ "bos_id": null,
+ "chat": {
+  "bos": "",
+  "system_prefix": "<|im_start|>system\n",
+  "suffix": "<|im_end|>\n",
+  "user_prefix": "<|im_start|>user\n",
+  "assistant_prefix": "<|im_start|>assistant\n",
+  "default_system": "",
+  "system_lead": "Reasoning effort is set to ",
+  "system_lead_separator": "<|im_end|>\n<|im_start|>system\n",
+  "reasoning_instructions": {
+   "low": "low.",
+   "high": "high.",
+   "xhigh": "xhigh."
+  },
+  "reasoning_effort_default": "high",
+  "reasoning_separator": "",
+  "reasoning_after_lead": true,
+  "trim_content": true,
+  "think_open": "<think>",
+  "think_close": "</think>",
+  "history_think": "always",
+  "history_think_scope": "all",
+  "generation_prompt": "<|im_start|>assistant\n<think>",
+  "generation_prompt_plain": "<|im_start|>assistant\n<think></think>",
+  "thinking": "toggle",
+  "thinking_default": true,
+  "starts_in_reasoning": true,
+  "think_end": "</think>",
+  "tools_function_only": false,
+  "tool_line_prefix": "\n",
+  "tool_separator": "",
+  "tools_after_system": false,
+  "tools_prefix": "\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>",
+  "tools_system_separator": "<|im_end|>\n<|im_start|>system\n",
+  "tools_suffix": "\n</tools>\n\nIf you choose to call a function, use exactly this format:\n<tool_call>\n<function={function-name}>\n<parameter={parameter-name}>\n{parameter-value}\n</parameter>\n</function>\n</tool_call>",
+  "call_format": "qwen_xml",
+  "calls_open": "",
+  "calls_close": "",
+  "call_end": "",
+  "call_marker": "<tool_call>",
+  "content_call_separator": "",
+  "call_separator": "",
+  "tool_turn_prefix": "",
+  "tool_item_prefix": "<|im_start|>tool\n",
+  "tool_item_suffix": "\n<|im_end|>\n",
+  "tool_turn_suffix": "",
+  "terminal": "<|im_end|>",
+  "reasoning_off_text": "off."
+ },
+ "rope_dims": 64,
+ "recurrent_layers": [
+  0,
+  1,
+  2,
+  4,
+  5,
+  6,
+  8,
+  9,
+  10,
+  12,
+  13,
+  14,
+  16,
+  17,
+  18,
+  20,
+  21,
+  22,
+  24,
+  25,
+  26,
+  28,
+  29,
+  30,
+  32,
+  33,
+  34,
+  36,
+  37,
+  38
+ ],
+ "gdn": {
+  "conv_kernel": 4,
+  "k_heads": 16,
+  "v_heads": 32,
+  "head_k": 128,
+  "inner": 4096,
+  "head_v": 128,
+  "output_gate": "sigmoid",
+  "gate_act": "sigmoid",
+  "qkv_gate": true,
+  "beta_alpha": true
+ },
+ "kv_layers": 10,
+ "mtp": {
+  "layers": [
+   40
+  ],
+  "gguf": "/home/jfowers/work/2026-12-04-qwen4-35b-optimize/card_live/src/parameter/mtp-Qwen4-35B-A3B-Q4_K_M.gguf"
+ },
+ "attn_sinks": false,
+ "moe": {
+  "experts": 256,
+  "used": 8,
+  "ffn": 512,
+  "leading_dense": 0,
+  "gating": 1,
+  "norm_weights": true,
+  "scale": 1.0,
+  "probs_bias": false,
+  "shared_ffn": 512,
+  "shared_gate": true,
+  "gate_up_fused": false
+ },
+ "hc": {
+  "count": 4,
+  "rank": 256
+ },
+ "vision": {
+  "mmproj": "/home/jfowers/work/2026-12-04-qwen4-35b-optimize/card_live/src/parameter/mmproj-Qwen4-35B-A3B-BF16.gguf",
+  "family": "qwen3vl_merger",
+  "img_begin": "<|vision_start|>",
+  "img_end": "<|vision_end|>",
+  "mrope": true
+ },
+ "generator": {
+  "skills_commit": "unknown",
+  "dirty": null,
+  "hrx_loom": "unknown"
+ },
+ "sdk": {
+  "hrx_loom": "0.3.0",
+  "source": "pypi",
+  "wheel_sha256": "6252bb0df262351175bdb2c4aaca22ffa63d80d791659aa4d2fa5c92a0af426f",
+  "hrx_system_sha": "e2c41a720363911c04606ce0f4417e2d55630352"
+ },
+ "resolved": {
+  "scopes": [
+   "arch/llm/moe/qwen4exp",
+   "facet/drafted",
+   "facet/hybrid-gdn",
+   "facet/kv-le2",
+   "facet/moe",
+   "facet/vision",
+   "facet/wide-head",
+   "model/Qwen-Qwen4-35B-A3B-loom"
+  ],
+  "choices": {
+   "prefill.gemm.m256_f16o": {
+    "value": true,
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "Shared-expert swiglu m256 stores f16 (Qwen3.8-27B's PR 1321 rule); part of the s2 stack below."
+   },
+   "prefill.gemm.m256_g32": {
+    "value": true,
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "qwen4-35b-gen lane, local Strix Halo seed-7 perf.py: the qz build + these + m256_f16o (s2): prefill 1k/2k/8k/16k/32k 2101/2342/-/-/- -> 2143/2407/2631/2455/2275, decode 67.4, decode_32k 61.7 (live card same day 2050/2224/2630/2399/2100). Not set: hybrid.gdn.chunk11_fuse/_gate + skip_long + prefill.gdn.o16 (prefill 2182/2475/2685/2437/2190 but decode_2k 54 and decode_32k 36: decode after a long prompt collapses with the fused GDN path on this model); prefill.gdn.ab_wmma (gen_gdn_ab asserts on 32 value heads)."
+   },
+   "prefill.attn.flash2_kt256": {
+    "value": 16,
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "qwen4-35b-gen lane, local Strix Halo seed-7 perf.py: the qz build + these + m256_f16o (s2): prefill 1k/2k/8k/16k/32k 2101/2342/-/-/- -> 2143/2407/2631/2455/2275, decode 67.4, decode_32k 61.7 (live card same day 2050/2224/2630/2399/2100). Not set: hybrid.gdn.chunk11_fuse/_gate + skip_long + prefill.gdn.o16 (prefill 2182/2475/2685/2437/2190 but decode_2k 54 and decode_32k 36: decode after a long prompt collapses with the fused GDN path on this model); prefill.gdn.ab_wmma (gen_gdn_ab asserts on 32 value heads)."
+   },
+   "prefill.gdn.qkvz_split": {
+    "value": true,
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "qwen4-35b-gen lane, local Strix Halo, seed-7 perf.py, same day, vs the generated baseline g2 (pf 1k/2k 1889/2112, 8k/16k/32k 2274/2152/1965): MOE_ROUTE_GEMM 1960/2161; + MOE_F16_CHAIN 2057/2286 (8k/16k/32k 2384/2319/2156); + QKVZ_SPLIT 2101/2342. pf2k profile: route 21.8 -> 11.4 + 1.7 us/token, expert down 54.5 -> 45.2, combine 21.5 -> 10.8, row_scale_tiles 7.1 -> 0, split_qkv_gate 14.4 -> 0 (m256 epochs)."
+   },
+   "moe.route.bf16_copy": {
+    "value": true,
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "qwen4-35b-gen lane, local Strix Halo seed-7 perf.py, same day: the router read as a load-time BF16 copy (the hand-built package's form) on top of the s2 stack (w1): decode 67.4 -> 71.4, decode_2k 72.1 -> 74.8 (live card 69.9 / 71.6), prefill 1k/2k 2144/2400 -> 2147/2392 (tie). Decode profile: g_moe_route 826 -> 467 us per token (live 467)."
+   },
+   "moe.route.prefill_gemm": {
+    "value": true,
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "qwen4-35b-gen lane, local Strix Halo, seed-7 perf.py, same day, vs the generated baseline g2 (pf 1k/2k 1889/2112, 8k/16k/32k 2274/2152/1965): MOE_ROUTE_GEMM 1960/2161; + MOE_F16_CHAIN 2057/2286 (8k/16k/32k 2384/2319/2156); + QKVZ_SPLIT 2101/2342. pf2k profile: route 21.8 -> 11.4 + 1.7 us/token, expert down 54.5 -> 45.2, combine 21.5 -> 10.8, row_scale_tiles 7.1 -> 0, split_qkv_gate 14.4 -> 0 (m256 epochs)."
+   },
+   "moe.prefill.f16_chain": {
+    "value": true,
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "qwen4-35b-gen lane, local Strix Halo, seed-7 perf.py, same day, vs the generated baseline g2 (pf 1k/2k 1889/2112, 8k/16k/32k 2274/2152/1965): MOE_ROUTE_GEMM 1960/2161; + MOE_F16_CHAIN 2057/2286 (8k/16k/32k 2384/2319/2156); + QKVZ_SPLIT 2101/2342. pf2k profile: route 21.8 -> 11.4 + 1.7 us/token, expert down 54.5 -> 45.2, combine 21.5 -> 10.8, row_scale_tiles 7.1 -> 0, split_qkv_gate 14.4 -> 0 (m256 epochs)."
+   },
+   "moe.decode.rows_per_wg": {
+    "value": 4,
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "Carried from the hand-built package published as loom-fun-staging/Qwen-Qwen4-35B-A3B-loom (generator dirty_choices moe.decode.rows_per_wg, MOE_R=4 in its Strix Halo programs; its R9700 programs used the generator default 2 for this geometry). The choice is not per-target, so a device-keyed rule could not resolve for a dual-target build of the model (resolve._check_devices): it holds for both program sets; the R9700 rows of the DevLab A/B against the published card measure it there."
+   },
+   "hybrid.gdn.chunk11": {
+    "value": true,
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "qwen4-35b-gen lane, local Strix Halo seed-7 perf.py: the qz build + these + m256_f16o (s2): prefill 1k/2k/8k/16k/32k 2101/2342/-/-/- -> 2143/2407/2631/2455/2275, decode 67.4, decode_32k 61.7 (live card same day 2050/2224/2630/2399/2100). Not set: hybrid.gdn.chunk11_fuse/_gate + skip_long + prefill.gdn.o16 (prefill 2182/2475/2685/2437/2190 but decode_2k 54 and decode_32k 36: decode after a long prompt collapses with the fused GDN path on this model); prefill.gdn.ab_wmma (gen_gdn_ab asserts on 32 value heads)."
+   },
+   "hybrid.gdn.chunk11_cn": {
+    "value": 16,
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "qwen4-35b-gen lane, local Strix Halo seed-7 perf.py: the qz build + these + m256_f16o (s2): prefill 1k/2k/8k/16k/32k 2101/2342/-/-/- -> 2143/2407/2631/2455/2275, decode 67.4, decode_32k 61.7 (live card same day 2050/2224/2630/2399/2100). Not set: hybrid.gdn.chunk11_fuse/_gate + skip_long + prefill.gdn.o16 (prefill 2182/2475/2685/2437/2190 but decode_2k 54 and decode_32k 36: decode after a long prompt collapses with the fused GDN path on this model); prefill.gdn.ab_wmma (gen_gdn_ab asserts on 32 value heads)."
+   },
+   "hybrid.gdn.chunk11_opt": {
+    "value": "kbo",
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "qwen4-35b-gen lane, local Strix Halo seed-7 perf.py: the qz build + these + m256_f16o (s2): prefill 1k/2k/8k/16k/32k 2101/2342/-/-/- -> 2143/2407/2631/2455/2275, decode 67.4, decode_32k 61.7 (live card same day 2050/2224/2630/2399/2100). Not set: hybrid.gdn.chunk11_fuse/_gate + skip_long + prefill.gdn.o16 (prefill 2182/2475/2685/2437/2190 but decode_2k 54 and decode_32k 36: decode after a long prompt collapses with the fused GDN path on this model); prefill.gdn.ab_wmma (gen_gdn_ab asserts on 32 value heads)."
+   },
+   "draft.propose.head_rows": {
+    "value": 65536,
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "Carried from the hand-built package published as loom-fun-staging/Qwen-Qwen4-35B-A3B-loom (generator dirty_choices draft.propose.head_rows, PROPOSE_HEAD_ROWS=65536 on both GPUs): MTP proposals read a Q4_0 copy of head rows [0, 65536) plus the 276 added-token rows (65812 rows, 76 MB per proposal round instead of the 417 MB Q6_K head); verification keeps the head. That card measured decode 77.0 tok/s (Strix Halo) and 166.25 (R9700) with it. Same value as the bartowski-Qwen3.8-27B-loom sweep's knee region (64k-80k rows)."
+   },
+   "vision.patch_gemm": {
+    "value": true,
+    "from": "facet/vision",
+    "evidence": "Lane O of Granite Vision 5.0 (loom-skills#1711), DevLab Strix Halo: Granite encoder (640x480, 5 tiles) 1.06-1.5 s -> 0.20 s (kbench 46565556630, every kernel and the whole encoder vs NumPy / ref_vit PASS); image TTFT same runner shapes/chart/photo 1248/1907/1932 -> 439/592/583 ms, llama.cpp ROCm 667/980/985 (port A/B runs 46564220298, 46567993336); vision gate PASS. Other families, old vs new in one server (run 46564075674, before the WMMA attention): Qwen3.5-9B image TTFT -19/-17/-8 %, Qwen2.5-VL-7B -18/-18/-15 %, gemma4v tie; encoder tests PASS (qwen3vl, qwen2.5vl). Family A/B with all four (run 46568665675), image TTFT shapes/chart/photo: Qwen3.5-9B 918/1481/8970 -> 405/500/1122 ms, Qwen2.5-VL-7B 1151/2080/8062 -> 724/1348/3195, gemma-4-E4B 466/779/6641 -> 134/156/330, Muse-Glimmer-30B 6330/11638/43158 -> 3676/5775/12399; encoder tests PASS except Muse-Glimmer with the WMMA attention (its model node turns vision.attn.wmma off). Both pass the llama.cpp vision gate on every family checked (#1711 review bisect, DevLab runs 46578034704 / 46579019407: either alone PASSES on Qwen2.5-VL-7B). minicpmv4_7 (MiniCPM-V 4.7 1B, text arch qwen35, all four on by these rules; DevLab Strix Halo): whole encoder 640x480 (overview + 2 slices, 3248 patches) 98 ms with all four, each off alone: gemm.edge 454, attn.wmma 378, patch_gemm 161, scale_reuse 99 (all off 747; kbench 47287577100, every encoder variant vs ref_vit PASS); image TTFT shapes/chart/photo 157/148/235 ms vs llama.cpp ROCm b1397 209/198/293 on the same runner (run 47286374041); vision gate PASS 6/6 (run 47281449031)."
+   },
+   "vision.scale_reuse": {
+    "value": true,
+    "from": "facet/vision",
+    "evidence": "Lane O of Granite Vision 5.0 (loom-skills#1711), DevLab Strix Halo: Granite encoder (640x480, 5 tiles) 1.06-1.5 s -> 0.20 s (kbench 46565556630, every kernel and the whole encoder vs NumPy / ref_vit PASS); image TTFT same runner shapes/chart/photo 1248/1907/1932 -> 439/592/583 ms, llama.cpp ROCm 667/980/985 (port A/B runs 46564220298, 46567993336); vision gate PASS. Other families, old vs new in one server (run 46564075674, before the WMMA attention): Qwen3.5-9B image TTFT -19/-17/-8 %, Qwen2.5-VL-7B -18/-18/-15 %, gemma4v tie; encoder tests PASS (qwen3vl, qwen2.5vl). Family A/B with all four (run 46568665675), image TTFT shapes/chart/photo: Qwen3.5-9B 918/1481/8970 -> 405/500/1122 ms, Qwen2.5-VL-7B 1151/2080/8062 -> 724/1348/3195, gemma-4-E4B 466/779/6641 -> 134/156/330, Muse-Glimmer-30B 6330/11638/43158 -> 3676/5775/12399; encoder tests PASS except Muse-Glimmer with the WMMA attention (its model node turns vision.attn.wmma off). Both pass the llama.cpp vision gate on every family checked (#1711 review bisect, DevLab runs 46578034704 / 46579019407: either alone PASSES on Qwen2.5-VL-7B). minicpmv4_7 (MiniCPM-V 4.7 1B, text arch qwen35, all four on by these rules; DevLab Strix Halo): whole encoder 640x480 (overview + 2 slices, 3248 patches) 98 ms with all four, each off alone: gemm.edge 454, attn.wmma 378, patch_gemm 161, scale_reuse 99 (all off 747; kbench 47287577100, every encoder variant vs ref_vit PASS); image TTFT shapes/chart/photo 157/148/235 ms vs llama.cpp ROCm b1397 209/198/293 on the same runner (run 47286374041); vision gate PASS 6/6 (run 47281449031)."
+   },
+   "vision.r9700_set": {
+    "value": true,
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "Image input on the R9700 program set. DevLab R9700 (memory_bytes 33.8e9 elastic, drafting, context 32768): the vision gate passes all 6 images on a fresh server (run 47385968057, also at 24576 / 16384 and without drafting). A 1024-token image budget (every gate image is at most 768 tokens) cuts the encoder scratch 2.08 -> 0.53 GiB. Under the full gate suite the elastic backing crashes the server (DATA_LOSS gpu.event_wait / memory_reservation_detach, run 47392126553, text-only too: ROCm/hrx-system#3624). Final run 47404774096 with this rule: every full gate passes at context 32768 (vision included), no crash."
+   },
+   "context.kernel_max": {
+    "value": 1048576,
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "Strix Halo serves the native context, 1048576 (fleet entry --context 1048576 --pool 1114112, built with --memory-gib 80: 29.8 GiB KV + 35.6 GiB weights + 10.8 GiB workspace, served with --memory_bytes=83000000000): the generated kernels' position bounds lifted to it (formats.lift_context_cap; gen_qsa derives its pooled-block bounds from the cap). The R9700 set keeps the default cap (its preset serves 262144, the cap). Evidence: PR qwen4-1m-ctx (kernel tests at positions above 262144, ctx_admit and a full-context completion locally, DevLab gates)."
+   },
+   "vision.r9700_max_tokens": {
+    "value": 1024,
+    "from": "model/Qwen-Qwen4-35B-A3B-loom",
+    "evidence": "Image input on the R9700 program set. DevLab R9700 (memory_bytes 33.8e9 elastic, drafting, context 32768): the vision gate passes all 6 images on a fresh server (run 47385968057, also at 24576 / 16384 and without drafting). A 1024-token image budget (every gate image is at most 768 tokens) cuts the encoder scratch 2.08 -> 0.53 GiB. Under the full gate suite the elastic backing crashes the server (DATA_LOSS gpu.event_wait / memory_reservation_detach, run 47392126553, text-only too: ROCm/hrx-system#3624). Final run 47404774096 with this rule: every full gate passes at context 32768 (vision included), no crash."
+   }
+  },
+  "devices": [
+   "rdna3"
+  ],
+  "facets": [
+   "draft-mtp",
+   "drafted",
+   "gated-attn",
+   "hybrid-gdn",
+   "kv-le2",
+   "moe",
+   "mtp",
+   "vision",
+   "wide-head"
+  ],
+  "env": {
+   "FLASH2_KT256": "16",
+   "GDN_CHUNK11": "1",
+   "GDN_CHUNK11_CN": "16",
+   "GDN_CHUNK11_OPT": "kbo",
+   "GEMM_M256_F16O": "1",
+   "GEMM_M256_G32": "1",
+   "KERNEL_CONTEXT": "1048576",
+   "MOE_F16_CHAIN": "1",
+   "MOE_R": "4",
+   "MOE_ROUTE_BF16": "1",
+   "MOE_ROUTE_GEMM": "1",
+   "PROPOSE_HEAD_ROWS": "65536",
+   "QKVZ_SPLIT": "1",
+   "VISION_PATCH_GEMM": "1",
+   "VISION_R9700_MAX_TOKENS": "1024",
+   "VISION_R9700_SET": "1",
+   "VISION_SCALE_REUSE": "1"
+  }
+ },
+ "arch_meta": {
+  "block_count": 40,
+  "context_length": 1048576,
+  "embedding_length": 2048,
+  "attention.head_count": 16,
+  "attention.head_count_kv": 2,
+  "rope.dimension_sections": [
+   11,
+   11,
+   10,
+   0
+  ],
+  "rope.freq_base": 10000000.0,
+  "attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+  "expert_count": 256,
+  "expert_used_count": 8,
+  "attention.key_length": 256,
+  "attention.value_length": 256,
+  "expert_feed_forward_length": 512,
+  "expert_shared_feed_forward_length": 512,
+  "ssm.conv_kernel": 4,
+  "ssm.state_size": 128,
+  "ssm.group_count": 16,
+  "ssm.time_step_rank": 32,
+  "ssm.inner_size": 4096,
+  "attention.recurrent_layers": [
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   false
+  ],
+  "full_attention_interval": 4,
+  "rope.dimension_count": 64,
+  "hyper_connection.count": 4,
+  "hyper_connection.low_rank": 256,
+  "attention.indexer.head_count": 4,
+  "attention.indexer.key_length": 128,
+  "attention.indexer.top_k": 2048,
+  "attention.compress_ratios": [
+   0,
+   0,
+   0,
+   4,
+   0,
+   0,
+   0,
+   4,
+   0,
+   0,
+   0,
+   4,
+   0,
+   0,
+   0,
+   4,
+   0,
+   0,
+   0,
+   4,
+   0,
+   0,
+   0,
+   4,
+   0,
+   0,
+   0,
+   4,
+   0,
+   0,
+   0,
+   4,
+   0,
+   0,
+   0,
+   4,
+   0,
+   0,
+   0,
+   4
+  ],
+  "ple.layers": [
+   1
+  ],
+  "ple.ngram_size": 3,
+  "ple.heads_per_ngram": 8,
+  "ple.conv_kernel": 4,
+  "ple.eos_token_id": 248044,
+  "ple.image_token_id": 248056,
+  "embedding_length_per_layer_input": 128,
+  "ple.layer_multipliers": [
+   23703573157769,
+   20109073645365,
+   8052911324071
+  ],
+  "ple.head_offsets": [
+   0,
+   10000019,
+   20000098,
+   30000201,
+   40000322,
+   50000461,
+   60000602,
+   70000771,
+   80000960,
+   90001183,
+   100001412,
+   110001659,
+   120001912,
+   130002173,
+   140002444,
+   150002747
+  ],
+  "ple.head_vocab_sizes": [
+   10000019,
+   10000079,
+   10000103,
+   10000121,
+   10000139,
+   10000141,
+   10000169,
+   10000189,
+   10000223,
+   10000229,
+   10000247,
+   10000253,
+   10000261,
+   10000271,
+   10000303,
+   10000339
+  ]
+ },
+ "ple_ngram": {
+  "layers": [
+   1
+  ],
+  "ngram_size": 3,
+  "heads_per_ngram": 8,
+  "heads": 16,
+  "head_dim": 128,
+  "conv_kernel": 4,
+  "eos_token_id": 248044,
+  "image_token_id": 248056,
+  "multipliers": [
+   23703573157769,
+   20109073645365,
+   8052911324071
+  ],
+  "head_offsets": [
+   0,
+   10000019,
+   20000098,
+   30000201,
+   40000322,
+   50000461,
+   60000602,
+   70000771,
+   80000960,
+   90001183,
+   100001412,
+   110001659,
+   120001912,
+   130002173,
+   140002444,
+   150002747
+  ],
+  "head_vocab_sizes": [
+   10000019,
+   10000079,
+   10000103,
+   10000121,
+   10000139,
+   10000141,
+   10000169,
+   10000189,
+   10000223,
+   10000229,
+   10000247,
+   10000253,
+   10000261,
+   10000271,
+   10000303,
+   10000339
+  ],
+  "table": "per_layer_token_embd.weight",
+  "quant": "q5_0",
+  "rows": 160003584
+ },
+ "qsa": {
+  "compress_ratios": [
+   4
+  ],
+  "heads": 4,
+  "key_length": 128,
+  "top_k": 2048,
+  "layers": [
+   3,
+   7,
+   11,
+   15,
+   19,
+   23,
+   27,
+   31,
+   35,
+   39
+  ],
+  "mode": "sparse"
+ },
+ "mrope": {
+  "sections": [
+   11,
+   11,
+   10,
+   0
+  ],
+  "interleaved": true
+ },
+ "model_id": "Qwen/Qwen4-35B-A3B",
+ "draft": {
+  "kind": "mtp",
+  "depth": 3,
+  "head_policy": "head_weights.loom"
+ },
+ "sampling_options": [
+  "temperature",
+  "top_p",
+  "top_k",
+  "seed",
+  "min_p",
+  "presence_penalty",
+  "frequency_penalty",
+  "repeat_penalty"
+ ]
+}

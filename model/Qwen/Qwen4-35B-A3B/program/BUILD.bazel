@@ -1,0 +1,72 @@
+# Copyright 2026 AMD ROCm™ Software
+# SPDX-License-Identifier: MIT
+
+load("//build_tools/bazel:defs.bzl", "loom_library")
+
+package(default_visibility = ["//model/Qwen/Qwen4-35B-A3B:__subpackages__"])
+
+exports_files([
+    "control.loom",
+    "llm.loom",
+    "prepare.loom",
+    "service.loom",
+    "storage.loom",
+    "vision_control.loom",
+    "vision_encoder.loom",
+    "vision_prepare.loom",
+    "vision_stages.loom",
+    "head_weights.loom",
+    "llm_config.json",
+    "weights.loom",
+])
+
+loom_library(
+    name = "prepare",
+    srcs = ["prepare.loom"],
+    data = [
+        "head_weights.loom",
+        "llm_config.json",
+        "weights.loom",
+    ],
+    deps = [":storage"],
+)
+
+[
+    loom_library(
+        name = name,
+        srcs = [name + ".loom"],
+        deps = [":storage"] if name == "control" else [],
+    )
+    for name in [
+        "control",
+        "storage",
+        "vision_encoder",
+        "vision_stages",
+    ]
+]
+
+loom_library(
+    name = "vision_control",
+    srcs = ["vision_control.loom"],
+    deps = [":vision_stages"],
+)
+
+loom_library(
+    name = "vision_prepare",
+    srcs = ["vision_prepare.loom"],
+    deps = [":vision_stages"],
+)
+
+loom_library(
+    name = "llm",
+    srcs = ["llm.loom"],
+)
+
+loom_library(
+    name = "service",
+    srcs = ["service.loom"],
+    deps = [
+        ":control",
+        ":prepare",
+    ],
+)

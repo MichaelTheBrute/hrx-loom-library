@@ -1,0 +1,123 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ROCm/hrx-system/main/loom/py/loom/model/model-card.v1.schema.json",
+  "schema_version": 1,
+  "model": {
+    "id": "Qwen/Qwen4-35B-A3B",
+    "name": "Qwen4-35B-A3B (Q4_K_M + MTP + Vision, AMD Loom)",
+    "description": "Quantized 40-layer Qwen4-35B-A3B MoE + 20.5B N-gram PLE + 4-stream HC + Vision + MTP depth-3 package for Strix Halo (gfx1151) and Radeon AI PRO R9700 (gfx1201, 32 GB), built on ggml-org/Qwen4-35B-A3B-GGUF.",
+    "license": "Apache-2.0",
+    "origin": {
+      "kind": "hf",
+      "repository": "Qwen/Qwen4-35B-A3B",
+      "revision": "c06f0c19d9411aba77f8d5948f69ae825c7161cb"
+    }
+  },
+  "origins": {
+    "checkpoint": {
+      "kind": "hf",
+      "repository": "loom-fun/Qwen4-35B-A3B-GGUF",
+      "revision": "900d704785a9c33062361bf7d773655f99d30fe6"
+    },
+    "document": {
+      "kind": "url",
+      "url": "https://huggingface.co/loom-fun/Qwen-Qwen4-35B-A3B-loom/resolve/042b260035d9b598e5c0e3a1bd9759220150d1cd/"
+    }
+  },
+  "programs": {
+    "source": {
+      "directory": "model/Qwen/Qwen4-35B-A3B/program",
+      "inputs": [
+        {
+          "data": [
+            "model/Qwen/Qwen4-35B-A3B/program/head_weights.loom",
+            "model/Qwen/Qwen4-35B-A3B/program/llm_config.json",
+            "model/Qwen/Qwen4-35B-A3B/program/weights.loom"
+          ],
+          "path": "model/Qwen/Qwen4-35B-A3B/program/prepare.loom"
+        },
+        "model/Qwen/Qwen4-35B-A3B/program/control.loom",
+        "model/Qwen/Qwen4-35B-A3B/program/storage.loom",
+        "model/Qwen/Qwen4-35B-A3B/program/service.loom",
+        "model/Qwen/Qwen4-35B-A3B/program/vision_prepare.loom",
+        "model/Qwen/Qwen4-35B-A3B/program/vision_control.loom"
+      ],
+      "libraries": [
+        "model/Qwen/Qwen4-35B-A3B/program/llm.loom",
+        "model/Qwen/Qwen4-35B-A3B/program/vision_stages.loom",
+        "model/Qwen/Qwen4-35B-A3B/program/vision_encoder.loom"
+      ],
+      "origin": "../../../"
+    }
+  },
+  "services": {
+    "chat": {
+      "kind": "text",
+      "version": 1,
+      "components": {
+        "image": {
+          "version": 1
+        }
+      }
+    }
+  },
+  "variants": {
+    "gguf": {
+      "services": {
+        "chat": {
+          "programs": [
+            "source"
+          ],
+          "config": {
+            "llm.card": true,
+            "llm.logits": false
+          },
+          "parameters": {
+            "model": {
+              "files": [
+                {
+                  "path": "parameter/Qwen4-35B-A3B-Q4_K_M.gguf",
+                  "format": "gguf",
+                  "origin": "@checkpoint/Qwen4-35B-A3B-Q4_K_M.gguf"
+                },
+                {
+                  "path": "parameter/mtp-Qwen4-35B-A3B-Q4_K_M.gguf",
+                  "format": "gguf",
+                  "origin": "@checkpoint/mtp-Qwen4-35B-A3B-Q4_K_M.gguf"
+                }
+              ]
+            },
+            "vision": {
+              "files": [
+                {
+                  "path": "parameter/mmproj-Qwen4-35B-A3B-BF16.gguf",
+                  "format": "gguf",
+                  "origin": "@checkpoint/mmproj-Qwen4-35B-A3B-BF16.gguf"
+                }
+              ]
+            }
+          },
+          "tokenizers": {
+            "text": {
+              "path": "tokenizer.json",
+              "origin": "@document/tokenizer.json"
+            }
+          }
+        }
+      }
+    }
+  },
+  "presets": {
+    "chat": {
+      "service": "chat",
+      "variant": "gguf",
+      "programs": "source",
+      "execution": {
+        "rows": 4,
+        "context_capacity": 1048576,
+        "prefill_capacity": 4096,
+        "max_tokens": 4096,
+        "draft_depth": 3
+      }
+    }
+  }
+}

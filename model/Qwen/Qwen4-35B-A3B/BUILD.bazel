@@ -1,0 +1,48 @@
+# Copyright 2026 AMD ROCm™ Software
+# SPDX-License-Identifier: MIT
+
+load("//build_tools/bazel:defs.bzl", "loom_model", "loom_model_documentation")
+
+package(default_visibility = ["//visibility:private"])
+
+exports_files([
+    "model.json",
+    "model.json.lock",
+])
+
+_INPUTS = [
+    "//model/Qwen/Qwen4-35B-A3B/program:prepare",
+    "//model/Qwen/Qwen4-35B-A3B/program:control",
+    "//model/Qwen/Qwen4-35B-A3B/program:storage",
+    "//model/Qwen/Qwen4-35B-A3B/program:service",
+    "//model/Qwen/Qwen4-35B-A3B/program:vision_prepare",
+    "//model/Qwen/Qwen4-35B-A3B/program:vision_control",
+]
+
+_LIBRARIES = [
+    "//model/Qwen/Qwen4-35B-A3B/program:llm",
+    "//model/Qwen/Qwen4-35B-A3B/program:vision_stages",
+    "//model/Qwen/Qwen4-35B-A3B/program:vision_encoder",
+]
+
+loom_model_documentation(
+    name = "reference",
+    card = "model.json",
+    card_url = "https://raw.githubusercontent.com/ROCm/hrx-loom-library/main/model/Qwen/Qwen4-35B-A3B/model.json",
+    overview = "OVERVIEW.md",
+    visibility = ["//visibility:public"],
+)
+
+loom_model(
+    name = "source",
+    card = "model.json",
+    encoding = "preserve",
+    form = "sources",
+    inputs = _INPUTS,
+    libraries = _LIBRARIES,
+    lockfile = "model.json.lock",
+    model_name = "qwen4-35b-a3b",
+    preset = "chat",
+    programs = "source",
+    visibility = ["//visibility:public"],
+)
