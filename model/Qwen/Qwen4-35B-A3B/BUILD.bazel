@@ -6,23 +6,23 @@ load("//build_tools/bazel:defs.bzl", "loom_model", "loom_model_documentation")
 package(default_visibility = ["//visibility:private"])
 
 exports_files([
-    "head_weights.loom",
-    "llm_config.json",
     "model.json",
     "model.json.lock",
-    "weights.loom",
 ])
 
-_PROGRAM_NAMES = [
-    "control",
-    "llm",
-    "prepare",
-    "service",
-    "storage",
-    "vision_control",
-    "vision_encoder",
-    "vision_prepare",
-    "vision_stages",
+_INPUTS = [
+    "//model/Qwen/Qwen4-35B-A3B/program:prepare",
+    "//model/Qwen/Qwen4-35B-A3B/program:control",
+    "//model/Qwen/Qwen4-35B-A3B/program:storage",
+    "//model/Qwen/Qwen4-35B-A3B/program:service",
+    "//model/Qwen/Qwen4-35B-A3B/program:vision_prepare",
+    "//model/Qwen/Qwen4-35B-A3B/program:vision_control",
+]
+
+_LIBRARIES = [
+    "//model/Qwen/Qwen4-35B-A3B/program:llm",
+    "//model/Qwen/Qwen4-35B-A3B/program:vision_stages",
+    "//model/Qwen/Qwen4-35B-A3B/program:vision_encoder",
 ]
 
 loom_model_documentation(
@@ -36,16 +36,10 @@ loom_model_documentation(
 loom_model(
     name = "source",
     card = "model.json",
-    data = {
-        ":head_weights.loom": "program/head_weights.loom",
-        ":llm_config.json": "program/llm_config.json",
-        ":weights.loom": "program/weights.loom",
-    },
     encoding = "preserve",
-    files = {
-        "//model/Qwen/Qwen4-35B-A3B/program:" + name + ".loom": "program/" + name + ".loom"
-        for name in _PROGRAM_NAMES
-    },
+    form = "sources",
+    inputs = _INPUTS,
+    libraries = _LIBRARIES,
     lockfile = "model.json.lock",
     model_name = "qwen4-35b-a3b",
     preset = "chat",

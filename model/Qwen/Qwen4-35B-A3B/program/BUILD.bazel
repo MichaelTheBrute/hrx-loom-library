@@ -1,6 +1,8 @@
 # Copyright 2026 AMD ROCm™ Software
 # SPDX-License-Identifier: MIT
 
+load("//build_tools/bazel:defs.bzl", "loom_library")
+
 package(default_visibility = ["//model/Qwen/Qwen4-35B-A3B:__subpackages__"])
 
 exports_files([
@@ -13,4 +15,38 @@ exports_files([
     "vision_encoder.loom",
     "vision_prepare.loom",
     "vision_stages.loom",
+    "head_weights.loom",
+    "llm_config.json",
+    "weights.loom",
 ])
+
+loom_library(
+    name = "prepare",
+    srcs = ["prepare.loom"],
+    data = [
+        "head_weights.loom",
+        "llm_config.json",
+        "weights.loom",
+    ],
+)
+
+[
+    loom_library(
+        name = name,
+        srcs = [name + ".loom"],
+    )
+    for name in [
+        "control",
+        "service",
+        "storage",
+        "vision_control",
+        "vision_encoder",
+        "vision_prepare",
+        "vision_stages",
+    ]
+]
+
+loom_library(
+    name = "llm",
+    srcs = ["llm.loom"],
+)
