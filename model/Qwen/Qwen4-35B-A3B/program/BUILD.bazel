@@ -28,25 +28,45 @@ loom_library(
         "llm_config.json",
         "weights.loom",
     ],
+    deps = [":storage"],
 )
 
 [
     loom_library(
         name = name,
         srcs = [name + ".loom"],
+        deps = [":storage"] if name == "control" else [],
     )
     for name in [
         "control",
-        "service",
         "storage",
-        "vision_control",
         "vision_encoder",
-        "vision_prepare",
         "vision_stages",
     ]
 ]
 
 loom_library(
+    name = "vision_control",
+    srcs = ["vision_control.loom"],
+    deps = [":vision_stages"],
+)
+
+loom_library(
+    name = "vision_prepare",
+    srcs = ["vision_prepare.loom"],
+    deps = [":vision_stages"],
+)
+
+loom_library(
     name = "llm",
     srcs = ["llm.loom"],
+)
+
+loom_library(
+    name = "service",
+    srcs = ["service.loom"],
+    deps = [
+        ":control",
+        ":prepare",
+    ],
 )

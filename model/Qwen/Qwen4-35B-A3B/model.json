@@ -28,12 +28,12 @@
       "directory": "model/Qwen/Qwen4-35B-A3B/program",
       "inputs": [
         {
-          "path": "model/Qwen/Qwen4-35B-A3B/program/prepare.loom",
           "data": [
-            "model/Qwen/Qwen4-35B-A3B/program/weights.loom",
             "model/Qwen/Qwen4-35B-A3B/program/head_weights.loom",
-            "model/Qwen/Qwen4-35B-A3B/program/llm_config.json"
-          ]
+            "model/Qwen/Qwen4-35B-A3B/program/llm_config.json",
+            "model/Qwen/Qwen4-35B-A3B/program/weights.loom"
+          ],
+          "path": "model/Qwen/Qwen4-35B-A3B/program/prepare.loom"
         },
         "model/Qwen/Qwen4-35B-A3B/program/control.loom",
         "model/Qwen/Qwen4-35B-A3B/program/storage.loom",
