@@ -24,6 +24,7 @@ loom_library(
         "llm_config.json",
         "weights.loom",
     ],
+    deps = [":storage"],
 )
 
 [
@@ -32,8 +33,6 @@ loom_library(
         srcs = [name + ".loom"],
     )
     for name in [
-        "control",
-        "service",
         "storage",
     ]
 ]
@@ -41,4 +40,19 @@ loom_library(
 loom_library(
     name = "llm",
     srcs = ["llm.loom"],
+)
+
+loom_library(
+    name = "control",
+    srcs = ["control.loom"],
+    deps = [":storage"],
+)
+
+loom_library(
+    name = "service",
+    srcs = ["service.loom"],
+    deps = [
+        ":control",
+        ":prepare",
+    ],
 )

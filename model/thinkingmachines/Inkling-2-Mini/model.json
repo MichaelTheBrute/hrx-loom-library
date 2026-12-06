@@ -23,12 +23,12 @@
       "directory": "model/thinkingmachines/Inkling-2-Mini/program",
       "inputs": [
         {
-          "path": "model/thinkingmachines/Inkling-2-Mini/program/prepare.loom",
           "data": [
-            "model/thinkingmachines/Inkling-2-Mini/program/weights.loom",
             "model/thinkingmachines/Inkling-2-Mini/program/head_weights.loom",
-            "model/thinkingmachines/Inkling-2-Mini/program/llm_config.json"
-          ]
+            "model/thinkingmachines/Inkling-2-Mini/program/llm_config.json",
+            "model/thinkingmachines/Inkling-2-Mini/program/weights.loom"
+          ],
+          "path": "model/thinkingmachines/Inkling-2-Mini/program/prepare.loom"
         },
         "model/thinkingmachines/Inkling-2-Mini/program/control.loom",
         "model/thinkingmachines/Inkling-2-Mini/program/storage.loom",
