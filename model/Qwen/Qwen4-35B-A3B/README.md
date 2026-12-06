@@ -1,14 +1,14 @@
 # Qwen4-35B-A3B
 
-This is the initial source-package staging area for qualifying Qwen4-35B-A3B
-on AMD gfx1152 through Loom. The package contains the generated Loom programs
-and preparation metadata; checkpoint, projector, MTP, and tokenizer assets
-remain external acquisition inputs described by `model.json`.
+This package enables Qwen4-35B-A3B on AMD gfx1152 through Loom. It contains
+the Loom programs and preparation metadata; checkpoint, projector, MTP, and
+tokenizer assets remain external acquisition inputs described by `model.json`.
 
-The branch is intentionally not yet a qualified release. Before proposing it
-upstream, we need to convert the standalone card to the library's card-relative
-publication layout and add independent correctness, vision, tool-calling,
-speculative-decoding, and gfx1152 qualification evidence.
+The package passes the repository's format, source-policy, model-card, and
+provider-composition checks. A clean `loom-serve` build prepared the model and
+completed a minimal text chat smoke test on gfx1152. The smoke test does not
+replace dedicated vision, tool-calling, speculative-decoding, or performance
+benchmarks.
 
-The source package was exercised locally on gfx1152 before this clean checkout
-was created. No inference or benchmark is run by this staging branch.
+The tested API model name is `qwen4-35b-a3b`; the card's chat preset declares a
+1,048,576-token context and 4,096 default output tokens.

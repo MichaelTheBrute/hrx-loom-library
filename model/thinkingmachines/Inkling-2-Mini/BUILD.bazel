@@ -24,7 +24,7 @@ _LIBRARIES = [
 loom_model_documentation(
     name = "reference",
     card = "model.json",
-    card_url = "https://raw.githubusercontent.com/ROCm/hrx-loom-library/main/model/thinkingmachines/Inkling-2-Mini/model.json",
+    card_url = "https://raw.githubusercontent.com/MichaelTheBrute/hrx-loom-library-gfx1152/main/model/thinkingmachines/Inkling-2-Mini/model.json",
     overview = "OVERVIEW.md",
     visibility = ["//visibility:public"],
 )
