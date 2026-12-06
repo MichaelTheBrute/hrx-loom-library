@@ -273,8 +273,8 @@ global.rodata.def @draft_depth_key = bytes("64726166745f6465707468")
 // logits:begin
 // "logits": true asks for this request's logits rows (loom-skills#736): bit 30 of the record's top_k (kernel g_logits_export).
 global.rodata.def @logits_key = bytes("6c6f67697473")
-// logits:end
 
+// logits:end
 func.def public @request_defaults(%options: buffer) -> (buffer) {
   %origin = index.constant 0 : offset
   %bytes = index.constant 20 : offset
@@ -360,7 +360,6 @@ func.def public @request_options(%defaults: buffer, %request: buffer, %nonce: i6
           %k_bits = scalar.andi %value, %logits_mask : i32
           %merged_k = scalar.ori %k_bits, %kept_flag : i32
           view.store %merged_k, %view[2] : i32, view<5xi32>
-          // logits:end
         } else {
           scf.if %is_seed {
             view.store %value, %view[3] : i32, view<5xi32>
@@ -381,7 +380,6 @@ func.def public @request_options(%defaults: buffer, %request: buffer, %nonce: i6
         view.store %flagged_top_k, %view[2] : i32, view<5xi32>
       }
     }
-    // logits:end
   }
   func.return %record : buffer
 }
@@ -461,10 +459,12 @@ global.rodata.def @tool_separator = bytes("")
 global.rodata.def @calls_open = bytes("")
 
 global.rodata.def @calls_close = bytes("")
+
 // Stop token the model emits to end a turn when the template renders that same token next
 // (GLM-style: <|observation|> after calls, <|user|> after an answer). It stays in the KV row, so the
 // published history must contain it too, or the next turn duplicates it.
 global.rodata.def @stop_after_calls = bytes("")
+
 global.rodata.def @stop_after_answer = bytes("")
 
 global.rodata.def @call_end = bytes("")
@@ -1143,111 +1143,111 @@ func.def @generic_render_tool(%name: buffer, %arguments: buffer, %ordinal: i64) 
     %value = func.call @join4(%head, %arguments, %close, %empty) : (buffer, buffer, buffer, buffer) -> (buffer)
     scf.yield %value : buffer
   } else {
-   %other = scf.if %is_pythonic -> (buffer) {
-    // NAME(k=v, ...); the first call opens the list (CALLS_OPEN), chat_message and
-    // complete_text close it (CALLS_CLOSE).
-    %list_open = global.load @calls_open : buffer
-    %opener = scf.select %has_prior, %separator_value, %list_open : buffer
-    %py_compacted = func.call @compact(%arguments) : (buffer) -> (buffer)
-    %py_members, %py_type, %py_count = func.call @members(%py_compacted) : (buffer) -> (buffer, i32, i64)
-    %py_object = scalar.constant 2 : i32
-    %py_is_object = scalar.cmpi eq, %py_type, %py_object : i32
-    func.call @check(%py_is_object) : (i1)
-    %py_bounded = scalar.assume %py_count [range(%py_count, 0, 33554431)] : i64
-    %py_extent = index.cast %py_bounded : i64 to index
-    %py_fields = buffer.view %py_members[%origin] : buffer -> view<[%py_extent]x5xi64>
-    %paren_open = global.load @py_open_paren : buffer
-    %paren_close = global.load @py_close_paren : buffer
-    %equals = global.load @py_equals : buffer
-    %comma_space = global.load @py_comma_space : buffer
-    %object_type = scalar.constant 2 : i64
-    %array_type = scalar.constant 3 : i64
-    %py_head = func.call @join4(%opener, %name, %paren_open, %empty) : (buffer, buffer, buffer, buffer) -> (buffer)
-    %py_body = scf.for %i = [%c0 to %py_extent step %c1](%text = %py_head : buffer) -> (buffer) {
-      %key_begin = view.load %py_fields[%i, 0] : view<[%py_extent]x5xi64> -> i64
-      %key_length = view.load %py_fields[%i, 1] : view<[%py_extent]x5xi64> -> i64
-      %value_begin = view.load %py_fields[%i, 2] : view<[%py_extent]x5xi64> -> i64
-      %value_length = view.load %py_fields[%i, 3] : view<[%py_extent]x5xi64> -> i64
-      %value_type = view.load %py_fields[%i, 4] : view<[%py_extent]x5xi64> -> i64
-      %key = func.call @json_key(%py_compacted, %key_begin, %key_length) : (buffer, i64, i64) -> (buffer)
-      %is_string = scalar.cmpi eq, %value_type, %zero64 : i64
-      %value = scf.if %is_string -> (buffer) {
-        %decoded = func.call @json_key(%py_compacted, %value_begin, %value_length) : (buffer, i64, i64) -> (buffer)
-        %quoted = func.call @py_quote(%decoded) : (buffer) -> (buffer)
-        scf.yield %quoted : buffer
-      } else {
-        %raw = func.call @json_range(%py_compacted, %value_begin, %value_length) : (buffer, i64, i64) -> (buffer)
-        %is_object = scalar.cmpi eq, %value_type, %object_type : i64
-        %is_array = scalar.cmpi eq, %value_type, %array_type : i64
-        %container = scalar.ori %is_object, %is_array : i1
-        %printed = scf.if %container -> (buffer) {
-          %spaced = func.call @json_spaced(%raw) : (buffer) -> (buffer)
-          scf.yield %spaced : buffer
+    %other = scf.if %is_pythonic -> (buffer) {
+      // NAME(k=v, ...); the first call opens the list (CALLS_OPEN), chat_message and
+      // complete_text close it (CALLS_CLOSE).
+      %list_open = global.load @calls_open : buffer
+      %opener = scf.select %has_prior, %separator_value, %list_open : buffer
+      %py_compacted = func.call @compact(%arguments) : (buffer) -> (buffer)
+      %py_members, %py_type, %py_count = func.call @members(%py_compacted) : (buffer) -> (buffer, i32, i64)
+      %py_object = scalar.constant 2 : i32
+      %py_is_object = scalar.cmpi eq, %py_type, %py_object : i32
+      func.call @check(%py_is_object) : (i1)
+      %py_bounded = scalar.assume %py_count [range(%py_count, 0, 33554431)] : i64
+      %py_extent = index.cast %py_bounded : i64 to index
+      %py_fields = buffer.view %py_members[%origin] : buffer -> view<[%py_extent]x5xi64>
+      %paren_open = global.load @py_open_paren : buffer
+      %paren_close = global.load @py_close_paren : buffer
+      %equals = global.load @py_equals : buffer
+      %comma_space = global.load @py_comma_space : buffer
+      %object_type = scalar.constant 2 : i64
+      %array_type = scalar.constant 3 : i64
+      %py_head = func.call @join4(%opener, %name, %paren_open, %empty) : (buffer, buffer, buffer, buffer) -> (buffer)
+      %py_body = scf.for %i = [%c0 to %py_extent step %c1](%text = %py_head : buffer) -> (buffer) {
+        %key_begin = view.load %py_fields[%i, 0] : view<[%py_extent]x5xi64> -> i64
+        %key_length = view.load %py_fields[%i, 1] : view<[%py_extent]x5xi64> -> i64
+        %value_begin = view.load %py_fields[%i, 2] : view<[%py_extent]x5xi64> -> i64
+        %value_length = view.load %py_fields[%i, 3] : view<[%py_extent]x5xi64> -> i64
+        %value_type = view.load %py_fields[%i, 4] : view<[%py_extent]x5xi64> -> i64
+        %key = func.call @json_key(%py_compacted, %key_begin, %key_length) : (buffer, i64, i64) -> (buffer)
+        %is_string = scalar.cmpi eq, %value_type, %zero64 : i64
+        %value = scf.if %is_string -> (buffer) {
+          %decoded = func.call @json_key(%py_compacted, %value_begin, %value_length) : (buffer, i64, i64) -> (buffer)
+          %quoted = func.call @py_quote(%decoded) : (buffer) -> (buffer)
+          scf.yield %quoted : buffer
         } else {
-          %literal = func.call @py_literal(%raw) : (buffer) -> (buffer)
-          scf.yield %literal : buffer
+          %raw = func.call @json_range(%py_compacted, %value_begin, %value_length) : (buffer, i64, i64) -> (buffer)
+          %is_object = scalar.cmpi eq, %value_type, %object_type : i64
+          %is_array = scalar.cmpi eq, %value_type, %array_type : i64
+          %container = scalar.ori %is_object, %is_array : i1
+          %printed = scf.if %container -> (buffer) {
+            %spaced = func.call @json_spaced(%raw) : (buffer) -> (buffer)
+            scf.yield %spaced : buffer
+          } else {
+            %literal = func.call @py_literal(%raw) : (buffer) -> (buffer)
+            scf.yield %literal : buffer
+          }
+          scf.yield %printed : buffer
         }
-        scf.yield %printed : buffer
+        %later = index.cmp ne, %i, %c0 : index
+        %lead = scf.select %later, %comma_space, %empty : buffer
+        %opened = func.call @join4(%text, %lead, %key, %equals) : (buffer, buffer, buffer, buffer) -> (buffer)
+        %next = func.call @join(%opened, %value) : (buffer, buffer) -> (buffer)
+        scf.yield %next : buffer
       }
-      %later = index.cmp ne, %i, %c0 : index
-      %lead = scf.select %later, %comma_space, %empty : buffer
-      %opened = func.call @join4(%text, %lead, %key, %equals) : (buffer, buffer, buffer, buffer) -> (buffer)
-      %next = func.call @join(%opened, %value) : (buffer, buffer) -> (buffer)
-      scf.yield %next : buffer
-    }
-    %py_call_text = func.call @join(%py_body, %paren_close) : (buffer, buffer) -> (buffer)
-    scf.yield %py_call_text : buffer
-   } else {
-    // Clients may reserialize arguments; compact keeps the history key stable.
-    %compacted = func.call @compact(%arguments) : (buffer) -> (buffer)
-    %members, %type, %count = func.call @members(%compacted) : (buffer) -> (buffer, i32, i64)
-    %object = scalar.constant 2 : i32
-    %is_object = scalar.cmpi eq, %type, %object : i32
-    func.call @check(%is_object) : (i1)
-    %bounded_count = scalar.assume %count [range(%count, 0, 33554431)] : i64
-    %extent = index.cast %bounded_count : i64 to index
-    %fields = buffer.view %members[%origin] : buffer -> view<[%extent]x5xi64>
-    %xml_open = global.load @xml_call_open : buffer
-    %tag_end = global.load @xml_tag_end : buffer
-    %xml_key = global.load @xml_parameter_open : buffer
-    %xml_value_close = global.load @xml_parameter_close : buffer
-    %xml_close = global.load @xml_call_close : buffer
-    %glm_open = global.load @call_open : buffer
-    %glm_close = global.load @call_close : buffer
-    %glm_key = global.load @key_open : buffer
-    %glm_key_close = global.load @key_close : buffer
-    %glm_value = global.load @value_open : buffer
-    %glm_value_close = global.load @value_close : buffer
-    %call_open = scf.select %is_glm, %glm_open, %xml_open : buffer
-    %name_end = scf.select %is_glm, %empty, %tag_end : buffer
-    %key_open = scf.select %is_glm, %glm_key, %xml_key : buffer
-    %glm_key_end = func.call @join(%glm_key_close, %glm_value) : (buffer, buffer) -> (buffer)
-    %key_end = scf.select %is_glm, %glm_key_end, %tag_end : buffer
-    %value_end = scf.select %is_glm, %glm_value_close, %xml_value_close : buffer
-    %call_close = scf.select %is_glm, %glm_close, %xml_close : buffer
-    %head = func.call @join4(%separator, %call_open, %name, %name_end) : (buffer, buffer, buffer, buffer) -> (buffer)
-    %body = scf.for %i = [%c0 to %extent step %c1](%text = %head : buffer) -> (buffer) {
-      %key_begin = view.load %fields[%i, 0] : view<[%extent]x5xi64> -> i64
-      %key_length = view.load %fields[%i, 1] : view<[%extent]x5xi64> -> i64
-      %value_begin = view.load %fields[%i, 2] : view<[%extent]x5xi64> -> i64
-      %value_length = view.load %fields[%i, 3] : view<[%extent]x5xi64> -> i64
-      %value_type = view.load %fields[%i, 4] : view<[%extent]x5xi64> -> i64
-      %key = func.call @json_key(%compacted, %key_begin, %key_length) : (buffer, i64, i64) -> (buffer)
-      %is_string = scalar.cmpi eq, %value_type, %zero64 : i64
-      %value = scf.if %is_string -> (buffer) {
-        %decoded = func.call @json_key(%compacted, %value_begin, %value_length) : (buffer, i64, i64) -> (buffer)
-        scf.yield %decoded : buffer
-      } else {
-        %raw = func.call @json_range(%compacted, %value_begin, %value_length) : (buffer, i64, i64) -> (buffer)
-        scf.yield %raw : buffer
+      %py_call_text = func.call @join(%py_body, %paren_close) : (buffer, buffer) -> (buffer)
+      scf.yield %py_call_text : buffer
+    } else {
+      // Clients may reserialize arguments; compact keeps the history key stable.
+      %compacted = func.call @compact(%arguments) : (buffer) -> (buffer)
+      %members, %type, %count = func.call @members(%compacted) : (buffer) -> (buffer, i32, i64)
+      %object = scalar.constant 2 : i32
+      %is_object = scalar.cmpi eq, %type, %object : i32
+      func.call @check(%is_object) : (i1)
+      %bounded_count = scalar.assume %count [range(%count, 0, 33554431)] : i64
+      %extent = index.cast %bounded_count : i64 to index
+      %fields = buffer.view %members[%origin] : buffer -> view<[%extent]x5xi64>
+      %xml_open = global.load @xml_call_open : buffer
+      %tag_end = global.load @xml_tag_end : buffer
+      %xml_key = global.load @xml_parameter_open : buffer
+      %xml_value_close = global.load @xml_parameter_close : buffer
+      %xml_close = global.load @xml_call_close : buffer
+      %glm_open = global.load @call_open : buffer
+      %glm_close = global.load @call_close : buffer
+      %glm_key = global.load @key_open : buffer
+      %glm_key_close = global.load @key_close : buffer
+      %glm_value = global.load @value_open : buffer
+      %glm_value_close = global.load @value_close : buffer
+      %call_open = scf.select %is_glm, %glm_open, %xml_open : buffer
+      %name_end = scf.select %is_glm, %empty, %tag_end : buffer
+      %key_open = scf.select %is_glm, %glm_key, %xml_key : buffer
+      %glm_key_end = func.call @join(%glm_key_close, %glm_value) : (buffer, buffer) -> (buffer)
+      %key_end = scf.select %is_glm, %glm_key_end, %tag_end : buffer
+      %value_end = scf.select %is_glm, %glm_value_close, %xml_value_close : buffer
+      %call_close = scf.select %is_glm, %glm_close, %xml_close : buffer
+      %head = func.call @join4(%separator, %call_open, %name, %name_end) : (buffer, buffer, buffer, buffer) -> (buffer)
+      %body = scf.for %i = [%c0 to %extent step %c1](%text = %head : buffer) -> (buffer) {
+        %key_begin = view.load %fields[%i, 0] : view<[%extent]x5xi64> -> i64
+        %key_length = view.load %fields[%i, 1] : view<[%extent]x5xi64> -> i64
+        %value_begin = view.load %fields[%i, 2] : view<[%extent]x5xi64> -> i64
+        %value_length = view.load %fields[%i, 3] : view<[%extent]x5xi64> -> i64
+        %value_type = view.load %fields[%i, 4] : view<[%extent]x5xi64> -> i64
+        %key = func.call @json_key(%compacted, %key_begin, %key_length) : (buffer, i64, i64) -> (buffer)
+        %is_string = scalar.cmpi eq, %value_type, %zero64 : i64
+        %value = scf.if %is_string -> (buffer) {
+          %decoded = func.call @json_key(%compacted, %value_begin, %value_length) : (buffer, i64, i64) -> (buffer)
+          scf.yield %decoded : buffer
+        } else {
+          %raw = func.call @json_range(%compacted, %value_begin, %value_length) : (buffer, i64, i64) -> (buffer)
+          scf.yield %raw : buffer
+        }
+        %opened = func.call @join4(%text, %key_open, %key, %key_end) : (buffer, buffer, buffer, buffer) -> (buffer)
+        %next = func.call @join4(%opened, %value, %value_end, %empty) : (buffer, buffer, buffer, buffer) -> (buffer)
+        scf.yield %next : buffer
       }
-      %opened = func.call @join4(%text, %key_open, %key, %key_end) : (buffer, buffer, buffer, buffer) -> (buffer)
-      %next = func.call @join4(%opened, %value, %value_end, %empty) : (buffer, buffer, buffer, buffer) -> (buffer)
-      scf.yield %next : buffer
+      %value = func.call @join(%body, %call_close) : (buffer, buffer) -> (buffer)
+      scf.yield %value : buffer
     }
-    %value = func.call @join(%body, %call_close) : (buffer, buffer) -> (buffer)
-    scf.yield %value : buffer
-   }
     scf.yield %other : buffer
   }
   %length_bytes = buffer.length %result
@@ -2199,23 +2199,23 @@ func.def @generic_parse_tools(%schemas: buffer, %response: buffer, %truncated: i
       %records = func.call @hermes_calls(%response) : (buffer) -> (buffer)
       scf.yield %records : buffer
     } else {
-     %pythonic = scalar.constant 4 : i32
-     %is_pythonic = scalar.cmpi eq, %format, %pythonic : i32
-     %other = scf.if %is_pythonic -> (buffer) {
-      %py_records = func.call @pythonic_calls(%response) : (buffer) -> (buffer)
-      scf.yield %py_records : buffer
-     } else {
-      %complete = func.call @through_last_call(%response) : (buffer) -> (buffer)
-      %xml = scf.if %is_glm -> (buffer) {
-        %converted = func.call @glm_calls_to_xml(%complete) : (buffer) -> (buffer)
-        scf.yield %converted : buffer
+      %pythonic = scalar.constant 4 : i32
+      %is_pythonic = scalar.cmpi eq, %format, %pythonic : i32
+      %other = scf.if %is_pythonic -> (buffer) {
+        %py_records = func.call @pythonic_calls(%response) : (buffer) -> (buffer)
+        scf.yield %py_records : buffer
       } else {
-        scf.yield %complete : buffer
+        %complete = func.call @through_last_call(%response) : (buffer) -> (buffer)
+        %xml = scf.if %is_glm -> (buffer) {
+          %converted = func.call @glm_calls_to_xml(%complete) : (buffer) -> (buffer)
+          scf.yield %converted : buffer
+        } else {
+          scf.yield %complete : buffer
+        }
+        %records = func.call @parse_xml(%schemas, %xml, %truncated) : (buffer, buffer, i64) -> (buffer)
+        scf.yield %records : buffer
       }
-      %records = func.call @parse_xml(%schemas, %xml, %truncated) : (buffer, buffer, i64) -> (buffer)
-      scf.yield %records : buffer
-     }
-     scf.yield %other : buffer
+      scf.yield %other : buffer
     }
     scf.yield %parsed : buffer
   } else {
@@ -2914,7 +2914,6 @@ global.rodata.def @ink_k_reasoning = bytes("726561736f6e696e675f636f6e74656e74")
 // with <|content_model_end_sampling|>. Generation prompt is empty; the model generates its own
 // <|message_model|><|content_thinking|> / <|content_text|> / <name><|content_invoke_tool_json|>
 // blocks.
-
 // Decoded string member of object r[b, b+l) (empty when absent or not a string).
 func.def @ink_string(%r: buffer, %b: i64, %l: i64, %key: buffer) -> (buffer) {
   %empty = global.load @empty : buffer
@@ -4084,36 +4083,36 @@ func.def public @encode_epoch(%control_state: buffer, %plan: buffer, %inputs: bu
   %try_below = scalar.constant 1 : i32
   %try = scalar.cmpi ugt, %first_count, %try_below : i32
   %flag_value = scf.if %try -> (i32) {
-  %nspec = scf.for %g = [%c0 to %spans step %c1](%acc = %c0_i32 : i32) -> (i32) {
-    %gr = index.assume %g [lt(%g, %plan_extent)] : index
-    %gcredit = view.load %requests[%gr, 7] : view<[%plan_extent]x9xi32> -> i32
-    %gspec = scalar.cmpi ne, %gcredit, %c0_i32 : i32
-    %gadd = scalar.extui %gspec : i1 to i32
-    %gnext = scalar.addi %acc, %gadd : i32
-    scf.yield %gnext : i32
-  }
-  %all_spec = scalar.cmpi eq, %nspec, %first_count : i32
-  %occ_below = scalar.constant 1 : i32
-  %occupied = scalar.cmpi ugt, %first_count, %occ_below : i32
-  %gate_limit = scalar.constant 32 : i32
-  %few_spans = scalar.cmpi ult, %first_count, %gate_limit : i32
-  %gate_max = scalar.constant 31 : i32
-  %gate_slot32 = scalar.minui %first_count, %gate_max : i32
-  %gate_slot_b = scalar.assume %gate_slot32 [range(%gate_slot32, 0, 31)] : i32
-  %gate_slot = index.cast %gate_slot_b : i32 to index
-  %gate_at = index.constant 1700 : offset
-  %gate_view = buffer.view %control_state[%gate_at] : buffer -> view<32xi32>
-  %gate_raw = view.load %gate_view[%gate_slot] : view<32xi32> -> i32
-  %gate_shape = scf.select %few_spans, %gate_raw, %c0_i32 : i32
-  %has_shape = scalar.cmpi ne, %gate_shape, %c0_i32 : i32
-  %ctx_over = scalar.cmpi ne, %c0_i32, %c0_i32 : i32
-  %g0 = scalar.ori %occupied, %ctx_over : i1
-  %g1 = scalar.andi %all_spec, %g0 : i1
-  %gate_in = scalar.andi %g1, %has_shape : i1
-  %flag_sel = scf.select %gate_in, %gate_shape, %c0_i32 : i32
-  scf.yield %flag_sel : i32
+    %nspec = scf.for %g = [%c0 to %spans step %c1](%acc = %c0_i32 : i32) -> (i32) {
+      %gr = index.assume %g [lt(%g, %plan_extent)] : index
+      %gcredit = view.load %requests[%gr, 7] : view<[%plan_extent]x9xi32> -> i32
+      %gspec = scalar.cmpi ne, %gcredit, %c0_i32 : i32
+      %gadd = scalar.extui %gspec : i1 to i32
+      %gnext = scalar.addi %acc, %gadd : i32
+      scf.yield %gnext : i32
+    }
+    %all_spec = scalar.cmpi eq, %nspec, %first_count : i32
+    %occ_below = scalar.constant 1 : i32
+    %occupied = scalar.cmpi ugt, %first_count, %occ_below : i32
+    %gate_limit = scalar.constant 32 : i32
+    %few_spans = scalar.cmpi ult, %first_count, %gate_limit : i32
+    %gate_max = scalar.constant 31 : i32
+    %gate_slot32 = scalar.minui %first_count, %gate_max : i32
+    %gate_slot_b = scalar.assume %gate_slot32 [range(%gate_slot32, 0, 31)] : i32
+    %gate_slot = index.cast %gate_slot_b : i32 to index
+    %gate_at = index.constant 1700 : offset
+    %gate_view = buffer.view %control_state[%gate_at] : buffer -> view<32xi32>
+    %gate_raw = view.load %gate_view[%gate_slot] : view<32xi32> -> i32
+    %gate_shape = scf.select %few_spans, %gate_raw, %c0_i32 : i32
+    %has_shape = scalar.cmpi ne, %gate_shape, %c0_i32 : i32
+    %ctx_over = scalar.cmpi ne, %c0_i32, %c0_i32 : i32
+    %g0 = scalar.ori %occupied, %ctx_over : i1
+    %g1 = scalar.andi %all_spec, %g0 : i1
+    %gate_in = scalar.andi %g1, %has_shape : i1
+    %flag_sel = scf.select %gate_in, %gate_shape, %c0_i32 : i32
+    scf.yield %flag_sel : i32
   } else {
-  scf.yield %c0_i32 : i32
+    scf.yield %c0_i32 : i32
   }
   %gate = scalar.cmpi ne, %flag_value, %c0_i32 : i32
   %flag_at = index.constant 1676 : offset

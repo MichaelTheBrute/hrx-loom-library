@@ -3,12 +3,13 @@
 // logits:begin
 // A declaration: the one definition (default false) is in llm.loom; a second config.def of the key links ambiguously (LINK/MATERIALIZE).
 config.decl @llm.logits : i1
+
 // route_histogram:begin
 // A declaration: the one definition (default false) is in llm.loom.
 config.decl @llm.route_histogram : i1
+
 // route_histogram:end
 // logits:end
-
 func.def @allocation(%records: buffer, %slot: index, %bytes: i64, %clear: i64) {
   %origin = index.constant 0 : offset
   %bounded = index.assume %slot [range(%slot, 0, 10)] : index
@@ -150,7 +151,6 @@ func.def public @llm_storage(%maximum: i64, %span_capacity: i64, %context: i64, 
     func.call @allocation(%allocations, %c5, %logit_total, %c0_i64) : (buffer, index, i64, i64)
   }
   // logits:end
-
   // route_histogram:begin
   // Opt-in per-layer/per-expert route readback. This diagnostic mode uses the
   // first 24 KiB after the token output region. It is intended to run with
@@ -161,7 +161,6 @@ func.def public @llm_storage(%maximum: i64, %span_capacity: i64, %context: i64, 
     func.call @allocation(%allocations, %c5, %route_total, %c0_i64) : (buffer, index, i64, i64)
   }
   // route_histogram:end
-
   %view_stride = index.constant 64 : offset
   %view_bytes = index.scale %row_count, %view_stride : index, offset -> offset
   %views = buffer.alloca<private> align(8) %view_bytes : buffer
