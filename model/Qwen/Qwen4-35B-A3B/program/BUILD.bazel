@@ -1,0 +1,16 @@
+# Copyright 2026 AMD ROCm™ Software
+# SPDX-License-Identifier: MIT
+
+package(default_visibility = ["//model/Qwen/Qwen4-35B-A3B:__subpackages__"])
+
+exports_files([
+    "control.loom",
+    "llm.loom",
+    "prepare.loom",
+    "service.loom",
+    "storage.loom",
+    "vision_control.loom",
+    "vision_encoder.loom",
+    "vision_prepare.loom",
+    "vision_stages.loom",
+])
