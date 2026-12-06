@@ -1,0 +1,105 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ROCm/hrx-system/main/loom/py/loom/model/model-card.v1.schema.json",
+  "schema_version": 1,
+  "model": {
+    "id": "Inkling-2-Mini",
+    "name": "Inkling-2-Mini (Loom port, GGUF)",
+    "description": "Reasoning-capable multimodal Inkling-2-Mini package for AMD gfx1152 qualification.",
+    "license": "Apache-2.0"
+  },
+  "origins": {
+    "checkpoint": {
+      "kind": "hf",
+      "repository": "unsloth/Inkling-2-Mini-GGUF",
+      "revision": "ea0c79b2ecd73669e774c8519b79bfabfddbc027"
+    },
+    "document": {
+      "kind": "url",
+      "url": "https://huggingface.co/loom-fun/unsloth-Inkling-2-Mini-loom/resolve/4e018e88a3aa9826286c71dfe2f6c905a491659b/"
+    }
+  },
+  "programs": {
+    "source": {
+      "directory": "model/thinkingmachines/Inkling-2-Mini/program",
+      "inputs": [
+        {
+          "data": [
+            "model/thinkingmachines/Inkling-2-Mini/program/head_weights.loom",
+            "model/thinkingmachines/Inkling-2-Mini/program/llm_config.json",
+            "model/thinkingmachines/Inkling-2-Mini/program/weights.loom"
+          ],
+          "path": "model/thinkingmachines/Inkling-2-Mini/program/prepare.loom"
+        },
+        "model/thinkingmachines/Inkling-2-Mini/program/control.loom",
+        "model/thinkingmachines/Inkling-2-Mini/program/storage.loom",
+        "model/thinkingmachines/Inkling-2-Mini/program/service.loom"
+      ],
+      "libraries": [
+        "model/thinkingmachines/Inkling-2-Mini/program/llm.loom"
+      ],
+      "origin": "../../../"
+    }
+  },
+  "services": {
+    "chat": {
+      "kind": "text",
+      "version": 1
+    }
+  },
+  "variants": {
+    "gguf": {
+      "services": {
+        "chat": {
+          "programs": [
+            "source"
+          ],
+          "config": {
+            "llm.card": true,
+            "llm.logits": false,
+            "llm.route_histogram": false
+          },
+          "parameters": {
+            "model": {
+              "files": [
+                {
+                  "path": "parameter/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+                  "format": "gguf",
+                  "origin": "@checkpoint/Inkling-2-Mini-UD-Q4_K_XL.gguf"
+                }
+              ]
+            },
+            "draft": {
+              "files": [
+                {
+                  "path": "parameter/dspark-Inkling-2-Mini-Q8_0.gguf",
+                  "format": "gguf",
+                  "origin": "@checkpoint/dspark-Inkling-2-Mini-Q8_0.gguf"
+                }
+              ]
+            }
+          },
+          "tokenizers": {
+            "text": {
+              "path": "tokenizer.json",
+              "origin": "@document/tokenizer.json"
+            }
+          }
+        }
+      }
+    }
+  },
+  "presets": {
+    "chat": {
+      "service": "chat",
+      "variant": "gguf",
+      "programs": "source",
+      "execution": {
+        "rows": 4,
+        "context_capacity": 131072,
+        "prefill_capacity": 8192,
+        "max_tokens": 8192,
+        "draft_depth": 1
+      }
+    }
+  }
+}

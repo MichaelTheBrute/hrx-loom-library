@@ -1,0 +1,39 @@
+{
+  "schema_version": 2,
+  "scope": "assets",
+  "origins": {
+    "checkpoint": {
+      "requested": {
+        "kind": "hf",
+        "repository": "unsloth/Inkling-2-Mini-GGUF",
+        "revision": "ea0c79b2ecd73669e774c8519b79bfabfddbc027"
+      },
+      "resolved": {
+        "revision": "ea0c79b2ecd73669e774c8519b79bfabfddbc027"
+      }
+    },
+    "document": {
+      "requested": {
+        "kind": "url",
+        "url": "https://huggingface.co/loom-fun/unsloth-Inkling-2-Mini-loom/resolve/4e018e88a3aa9826286c71dfe2f6c905a491659b/"
+      }
+    }
+  },
+  "files": [
+    {
+      "origin": "@checkpoint/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+      "size": 17629759456,
+      "sha256": "e62d463c135ffe283df8d94b279a96ca145ac128b52ce854478613045bf4de15"
+    },
+    {
+      "origin": "@checkpoint/dspark-Inkling-2-Mini-Q8_0.gguf",
+      "size": 402278560,
+      "sha256": "2ec78510da837e8fc3be54a14757a0c5fbd2d8d9e85a0d92853fafdf674f3773"
+    },
+    {
+      "origin": "@document/tokenizer.json",
+      "size": 12242935,
+      "sha256": "a45fdc4e7e66a035de236d2694742fed5645327051caace5f8312013a879f9b1"
+    }
+  ]
+}
