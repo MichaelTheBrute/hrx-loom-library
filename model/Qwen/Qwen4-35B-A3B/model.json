@@ -25,60 +25,28 @@
   },
   "programs": {
     "source": {
+      "directory": "model/Qwen/Qwen4-35B-A3B/program",
       "inputs": [
         {
-          "path": "program/prepare.loom",
+          "path": "model/Qwen/Qwen4-35B-A3B/program/prepare.loom",
           "data": [
-            {
-              "path": "weights.loom",
-              "origin": "@document/weights.loom"
-            },
-            {
-              "path": "head_weights.loom",
-              "origin": "@document/head_weights.loom"
-            },
-            {
-              "path": "llm_config.json",
-              "origin": "@document/llm_config.json"
-            }
-          ],
-          "origin": "@document/program/prepare.loom"
+            "model/Qwen/Qwen4-35B-A3B/program/weights.loom",
+            "model/Qwen/Qwen4-35B-A3B/program/head_weights.loom",
+            "model/Qwen/Qwen4-35B-A3B/program/llm_config.json"
+          ]
         },
-        {
-          "path": "program/control.loom",
-          "origin": "@document/program/control.loom"
-        },
-        {
-          "path": "program/storage.loom",
-          "origin": "@document/program/storage.loom"
-        },
-        {
-          "path": "program/service.loom",
-          "origin": "@document/program/service.loom"
-        },
-        {
-          "path": "program/vision_prepare.loom",
-          "origin": "@document/program/vision_prepare.loom"
-        },
-        {
-          "path": "program/vision_control.loom",
-          "origin": "@document/program/vision_control.loom"
-        }
+        "model/Qwen/Qwen4-35B-A3B/program/control.loom",
+        "model/Qwen/Qwen4-35B-A3B/program/storage.loom",
+        "model/Qwen/Qwen4-35B-A3B/program/service.loom",
+        "model/Qwen/Qwen4-35B-A3B/program/vision_prepare.loom",
+        "model/Qwen/Qwen4-35B-A3B/program/vision_control.loom"
       ],
       "libraries": [
-        {
-          "path": "program/llm.loom",
-          "origin": "@document/program/llm.loom"
-        },
-        {
-          "path": "program/vision_stages.loom",
-          "origin": "@document/program/vision_stages.loom"
-        },
-        {
-          "path": "program/vision_encoder.loom",
-          "origin": "@document/program/vision_encoder.loom"
-        }
-      ]
+        "model/Qwen/Qwen4-35B-A3B/program/llm.loom",
+        "model/Qwen/Qwen4-35B-A3B/program/vision_stages.loom",
+        "model/Qwen/Qwen4-35B-A3B/program/vision_encoder.loom"
+      ],
+      "origin": "../../../"
     }
   },
   "services": {
